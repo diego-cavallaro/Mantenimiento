@@ -9,15 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-// use App\Models\Extras\Extra;
-// use App\Models\Extras\ExtraReason;
-// use App\Models\Extras\Employee;
-// use App\Models\Extras\ExtraEstado;
-// use App\Models\Extras\HistoricoCierre;
-// use App\Http\Requests\Extras\StoreExtra;
-// use App\Http\Requests\Extras\UpdateExtra;
-// use App\Exports\ExtrasExport;
-// use Maatwebsite\Excel\Facades\Excel;
+use App\Models\Mantenimiento\Maquina;
+use App\Models\Mantenimiento\Grupo;
+use App\Models\Mantenimiento\Categoria;
 
 class MantenimientoController extends Controller
 {
@@ -27,10 +21,22 @@ class MantenimientoController extends Controller
         return view('mantenimiento.mantenimientoInicio');
     }
 
+    //Ruta: http://mantenimiento.test/Mantenimiento/ParqueMaquinas
     public function parqueMaquinas(): View
     {
-        // dd('hola');
-        //Ruta: http://mantenimiento.test/Mantenimiento/ParqueMaquinas
-        return view('mantenimiento.parqueMaquinas');
+        $grupos = Grupo::orderBy('ORDER', 'asc')->get();
+        //dd($grupos);
+
+        $categorias = Categoria::orderBy('DESCRIPTION', 'asc')->get();
+
+        $parqueMaquinas = Maquina::with(['Grupo', 'Categoria'])
+            ->where('INVIEWER', 1)
+            ->where('DELETED', 'N')
+            ->get();
+
+        return view('mantenimiento.parqueMaquinas')
+            ->with(compact('parqueMaquinas'))
+            ->with(compact('grupos'))
+            ->with(compact('categorias'));
     }
 }

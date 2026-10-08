@@ -1,88 +1,61 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notificaciones en Tiempo Real - Laravel 12</title>
-    <!-- Tailwind CSS (Incluido en Laravel por defecto) -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-gray-100 p-8">
+<x-app-layout>
+    <div class="max-w-4xl mx-auto mt-10">
+        <!-- Botones de las Solapas -->
+        <ul class="flex flex-wrap border-b border-gray-200" id="tabs-header">
+            @foreach($grupos as $index => $grupo)
+                {{-- {{ dd($grupo->ID) }} --}}
+                <li class="mr-2">
+                    <button 
+                        type="button"
+                        data-target="tab-{{ $grupo->ID }}"  
+                        class="tab-btn inline-block px-4 py-2 text-lg font-medium rounded-t-lg transition-colors
+                        {{ $index === 0 ? 'bg-blue-600 text-red-950' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
+                        {{ $grupo->ID }}
+                    </button>
+                </li>
+            @endforeach
+        </ul>
 
-    <div class="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md">
-        <h1 class="text-2xl font-bold mb-4 text-gray-800">Notificaciones en Tiempo Real</h1>
-        
-        <!-- Estado de la conexión -->
-        <div id="estado-conexion" class="mb-4 p-3 rounded bg-yellow-100 text-yellow-800">
-            Conectando con el servidor de notificaciones (.NET 10)...
-        </div>
-
-        <!-- Lista donde se renderizan los Push recibidos -->
-        <div class="border-t pt-4">
-            <h2 class="text-lg font-semibold mb-2">Historial de Eventos:</h2>
-            <ul id="lista-notificaciones" class="space-y-2">
-                <li class="text-gray-500 italic">Esperando eventos de SQL Server Query Notification...</li>
-            </ul>
+        <!-- Contenido de las Solapas -->
+        <div class="p-6 bg-white border border-t-0 border-gray-200 rounded-b-lg shadow-sm" id="tabs-content">
+            @foreach($grupos as $index => $grupo)
+                <div id="tab-{{ $grupo->ID }}" class="tab-pane {{ $index === 0 ? '' : 'hidden' }}">
+                    @foreach($parqueMaquinas->where('GROUP_ID', $grupo->ID) as $maquina)
+                        <span class="inline-flex items-center gap-1 border border-gray-300 rounded-md px-1 py-1 text-sm text-gray-800">
+                           <img src={{ $maquina->STATUS == 1 ? asset('images/bullet_green.png') : asset('images/bullet_red.png') }} 
+                            alt="Estado" class="object-cover">
+                            {{ $maquina->ID }}
+                        </span>
+                    @endforeach
+                </div>
+            @endforeach
         </div>
     </div>
 
-    <!-- Cargar SignalR -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
-
+    <!-- Script sencillo para alternar las solapas -->
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const urlHubApiNetCore = "http://VM-Pruebas/FSC/API/Mantenimiento/Hubs/Machines"; // URL de la API .NET 10
-            //const urlHubApiNetCore = "https://localhost:7212/FSC/Hubs/Machines";
-            const contenedorEstado = document.getElementById("estado-conexion");
-            const listaNotificaciones = document.getElementById("lista-notificaciones");
+        document.addEventListener('DOMContentLoaded', function () 
+        {
+            const buttons = document.querySelectorAll('.tab-btn');
+            const panes = document.querySelectorAll('.tab-pane');
 
-            // 1. Construir la conexión hacia el Hub SignalR de .NET Core 10
-            const connection = new signalR.HubConnectionBuilder()
-                .withUrl(urlHubApiNetCore
-                , {
-                    skipNegotiation: true,
-                    transport: signalR.HttpTransportType.WebSockets
-                  }
-                )
-                .withAutomaticReconnect()
-                .build();
+            buttons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.getAttribute('data-target');
 
-            // 2. Escuchar el evento enviado desde 'OnQueryNotificationChanged'
-            connection.on("ReceiveMachinesChange", function (data) {
-                console.log("Push recibido desde .NET 10:", data);
+                    // Ocultar todos los contenidos y restaurar estilos de botones
+                    panes.forEach(pane => pane.classList.add('hidden'));
+                    buttons.forEach(btn => {
+                        btn.classList.remove('bg-blue-600', 'text-red');
+                        btn.classList.add('bg-gray-100', 'text-gray-700');
+                    });
 
-                // Limpiar mensaje por defecto si existe
-                if (listaNotificaciones.children[0]?.classList.contains('italic')) {
-                    listaNotificaciones.innerHTML = '';
-                }
-
-                // Crear elemento de la lista para mostrar la alerta
-                const li = document.createElement("li");
-                li.className = "p-3 bg-blue-50 border-l-4 border-blue-500 text-blue-900 rounded shadow-sm";
-                li.innerHTML = `
-                    <p class="font-bold">${data.mensaje}</p>
-                    <span class="text-xs text-gray-500">Tipo: ${data.tipo} | Fecha: ${new Date(data.fecha).toLocaleTimeString()}</span>
-                `;
-
-                listaNotificaciones.prepend(li);
+                    // Mostrar el contenido seleccionado y activar el botón actual
+                    document.getElementById(targetId).classList.remove('hidden');
+                    button.classList.remove('bg-gray-100', 'text-gray-700');
+                    button.classList.add('bg-blue-600', 'text-red');
+                });
             });
-
-            // 3. Iniciar la suscripción/conexión
-            async function iniciarConexion() {
-                try {
-                    await connection.start();
-                    contenedorEstado.className = "mb-4 p-3 rounded bg-green-100 text-green-800";
-                    contenedorEstado.textContent = "Suscrito con éxito a las notificaciones Push (.NET 10).";
-                } catch (err) {
-                    console.error("Error al conectar con SignalR Hub:", err);
-                    contenedorEstado.className = "mb-4 p-3 rounded bg-red-100 text-red-800";
-                    contenedorEstado.textContent = "Error al conectar con la API de .NET 10. Reintentando... Err Detail: " + err.message;
-                    setTimeout(iniciarConexion, 5000);
-                }
-            }
-
-            iniciarConexion();
         });
     </script>
-</body>
-</html>
+</x-app-layout>
