@@ -32,6 +32,9 @@ class MantenimientoController extends Controller
         $parqueMaquinas = Maquina::with(['Grupo', 'Categoria'])
             ->where('INVIEWER', 1)
             ->where('DELETED', 'N')
+            ->orderBy('GROUP_ID', 'asc')
+            ->orderBy('ID_CATEGORY', 'asc')
+            ->orderBy('DESCRIPTION', 'asc')
             ->get();
 
         return view('mantenimiento.parqueMaquinas')
