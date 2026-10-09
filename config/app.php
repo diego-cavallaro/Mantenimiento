@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'apiPushUrl' => env('APP_API_PUSH_URL', ''),
+
 ];

@@ -81,7 +81,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () 
         {
-            const urlHubApiNetCore = "http://VM-Pruebas/FSC/API/Mantenimiento/Hubs/Machines"; // URL de la API .NET 10
+            const urlHubApiNetCore = "{{ config('app.apiPushUrl') }}"; // URL de la API .NET 10
 
             const buttons = document.querySelectorAll('.tab-btn');
             const panes = document.querySelectorAll('.tab-pane');
@@ -101,7 +101,6 @@
             connection.on("ReceiveMachinesChange", function (data) {
                 //console.log("Push recibido desde .NET 10:", data);
                 //alert("Se reicbió con éxito a las notificaciones Push (.NET 10).");
-                //$("#btnRefrescar").click();
                 document.getElementById('btnRefrescar').click();
             });
 
