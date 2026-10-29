@@ -17,7 +17,7 @@ Route::middleware
                     Route::get('/Mantenimiento/Inicio', [MantenimientoController::class, 'index'])->name('mantenimiento.show');
                     Route::get('/Mantenimiento/ParqueMaquinas', [MantenimientoController::class, 'parqueMaquinas'])->name('mantenimiento.parquemaquinas');
                     // Route::post('/Extras/FilterC/', [ExtraController::class, 'filterCarga'])->name('extras.filtercarga');
-                    // Route::get('/Extras/Edicion/{rowId}', [ExtraController::class, 'edicion'])->name('extras.edicion');
+                    Route::get('/Mantenimiento/OT/Crear/{machineId}', [MantenimientoController::class, 'nuevaOT'])->name('mantenimiento.OT.nueva');
                     // Route::post('/Extras/Store', [ExtraController::class, 'store'])->name('extras.store');
                     // Route::post('/Extras/Update', [ExtraController::class, 'update'])->name('extras.update');
                     // Route::get('/Extras/Eliminar/{rowId}', [ExtraController::class, 'eliminar'])->name('extras.eliminar');
