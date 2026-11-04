@@ -9,10 +9,14 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use App\Models\Mantenimiento\Causa;
+use App\Models\Mantenimiento\Estado;
 use App\Models\Mantenimiento\Maquina;
 use App\Models\Mantenimiento\Grupo;
 use App\Models\Mantenimiento\Categoria;
 use App\Models\Mantenimiento\MaquinaParte;
+use App\Models\Mantenimiento\TipoMantenimiento;
+use App\Models\Mantenimiento\TipoTrabajo;
 
 class MantenimientoController extends Controller
 {
@@ -47,6 +51,11 @@ class MantenimientoController extends Controller
     //Ruta: http://mantenimiento.test/Mantenimiento/OT/Crear/Crisol N° 9
     public function nuevaOT(string $machineId): View
     {
+        $causas = Causa::get();
+        $tiposMantenimiento = TipoMantenimiento::get(); 
+        $tiposTrabajo = TipoTrabajo::get();
+        $estados = Estado::get();
+        
         $maquina = Maquina::where('ID', $machineId)->get();
         
         $maquinaPartes = MaquinaParte::where('MACHINE_ID', $machineId)
@@ -58,7 +67,11 @@ class MantenimientoController extends Controller
         // dd($maquinaPartes);
         return view('mantenimiento.ot.nuevaOT')
             ->with(compact('maquinaPartes'))
-            ->with(compact('maquina'));
+            ->with(compact('maquina'))
+            ->with(compact('causas'))
+            ->with(compact('tiposMantenimiento'))
+            ->with(compact('tiposTrabajo'))
+            ->with(compact('estados'));
     }
 
 
