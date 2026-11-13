@@ -45,7 +45,7 @@
             <svg class="w-4 h-4" style="color: var(--accent-soft);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
             Gestión de Menús
         </a>
-        <a href="#" class="sidebar-item flex items-center gap-3 px-5 py-2.5 text-sm" style="color: var(--text-muted);">
+        <a href="/Mantenimiento/ParqueMaquinas" class="sidebar-item flex items-center gap-3 px-5 py-2.5 text-sm" style="color: var(--text-muted);">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg>
             Gestión de Máquinas
         </a>
