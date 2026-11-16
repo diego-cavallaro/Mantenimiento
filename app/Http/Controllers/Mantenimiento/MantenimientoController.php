@@ -17,6 +17,7 @@ use App\Models\Mantenimiento\Categoria;
 use App\Models\Mantenimiento\MaquinaParte;
 use App\Models\Mantenimiento\TipoMantenimiento;
 use App\Models\Mantenimiento\TipoTrabajo;
+use App\Models\Mantenimiento\OrdenTrabajo;
 
 class MantenimientoController extends Controller
 {
@@ -74,5 +75,36 @@ class MantenimientoController extends Controller
             ->with(compact('estados'));
     }
 
-
+    //Ruta: http://mantenimiento.test/Mantenimiento/OT/Modificar/147623
+    public function modificarOT(int $otNro): View
+    {
+        $causas = Causa::get();
+        $tiposMantenimiento = TipoMantenimiento::get(); 
+        $tiposTrabajo = TipoTrabajo::get();
+        $estados = Estado::get();
+        
+        $ordenTrabajo = OrdenTrabajo::with('Maquina')
+                                      ->with('OrdenTrabajoTareas')
+                                      ->with('OrdenTrabajoTareas.TareaTrabajadores')
+                                      ->where('ID', $otNro)->first();
+        $machineId = $ordenTrabajo->MACHINE_ID;
+ 
+        $maquina = Maquina::where('ID', $machineId)->get();
+        
+        $maquinaPartes = MaquinaParte::where('MACHINE_ID', $machineId)
+                          ->whereNot('DELETED', 'Y')
+                          ->whereNull('FATHER_PART_ID')
+                          ->orderBy('FATHER_PART_ID')
+                          ->orderBy('PART_ID')
+                          ->get();
+        // dd($maquinaPartes);
+        return view('mantenimiento.ot.modificarOT')
+            ->with(compact('ordenTrabajo'))
+            ->with(compact('maquinaPartes'))
+            ->with(compact('maquina'))
+            ->with(compact('causas'))
+            ->with(compact('tiposMantenimiento'))
+            ->with(compact('tiposTrabajo'))
+            ->with(compact('estados'));
+    }
 }

@@ -1,0 +1,19 @@
+<?php
+namespace App\Models\Mantenimiento;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class OrdenTrabajoTarea extends Model
+{
+    protected $table = 'WORK_ORDER_TASKS';
+    protected $primaryKey = 'ID';
+    public $timestamps = false;
+    protected $connection = 'Mantenimiento';
+
+    public function TareaTrabajadores()
+    {
+        return $this->hasMany(TareaTrabajador::class, ['WO_ID', 'TASK_NO'], ['WO_ID', 'TASK_NO']);
+    }
+
+}
