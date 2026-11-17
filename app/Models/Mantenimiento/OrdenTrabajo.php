@@ -21,4 +21,8 @@ class OrdenTrabajo extends Model
         return $this->hasMany(OrdenTrabajoTarea::class, 'WO_ID', 'ID');
     }
 
+    public function OrdenTrabajoPartes()
+    {
+        return $this->hasMany(OrdenTrabajoParte::class, 'WO_ID', 'ID');
+    }
 }

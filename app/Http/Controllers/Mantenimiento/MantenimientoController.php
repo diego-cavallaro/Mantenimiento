@@ -86,6 +86,7 @@ class MantenimientoController extends Controller
         $ordenTrabajo = OrdenTrabajo::with('Maquina')
                                       ->with('OrdenTrabajoTareas')
                                       ->with('OrdenTrabajoTareas.TareaTrabajadores')
+                                      ->with('OrdenTrabajoPartes')
                                       ->where('ID', $otNro)->first();
         $machineId = $ordenTrabajo->MACHINE_ID;
  
