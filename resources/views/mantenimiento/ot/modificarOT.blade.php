@@ -1,26 +1,21 @@
-<x-app-layout>
-{{-- @extends('adminlte::page')
+@extends('adminlte::page')
 
-@section('title', $title ?? 'Gestion de Horas Extras')
+@section('title', $title ?? 'Gestion de OTs')
 
 @section('content_header')
-    <h1>@yield('page-title', 'Edición de Horas')</h1>
+    <h1>@yield('page-title', 'Edición de OT')</h1>
 @stop
 
-@section('content') --}}
-	{{-- <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.3/css/font-awesome.min.css" />
-    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script> --}}
+@section('content')
 
 	<link rel="stylesheet" href="/css/4.6.3/font-awesome.min.css" />
-    <link href="/css/3.3.7/bootstrap.min.css" rel="stylesheet">
 	<script src="/jquery/3.1.1/jquery.min.js"></script>
 
     <link href="/css/treeview.css" rel="stylesheet">
 
     <form action="{{route('mantenimiento.parquemaquinas')}}" method="GET">
         @csrf
-        <button id="btnRefrescar" class="hidden">Refrescar</button>
+        {{-- <button id="btnRefrescar" class="display:none">Refrescar</button> --}}
 
 		<div class="container">
 			<div class="panel panel-primary">
@@ -137,31 +132,38 @@
 						</div>
 					</div>
 					<!-- Solapas -->
-					<div class="max-w-4xl mx-auto mt-10">
-						<!-- Botones de las Solapas -->
-						<ul class="flex flex-wrap border-b border-gray-200" id="tabs-header">
-							<li class="mr-2">
-								<button 
-									type="button"
-									data-target="tab-Tareas"  
-									class="tab-btn inline-block px-4 py-2 text-lg font-medium rounded-t-lg transition-colors bg-gray-200 text-gray-800 hover:bg-gray-300">
-									Tareas Personal
-								</button>
-							</li>
-							<li class="mr-2">
-								<button 
-									type="button"
-									data-target="tab-OTSimilares"  
-									class="tab-btn inline-block px-4 py-2 text-lg font-medium rounded-t-lg transition-colors bg-blue-600 text-black shadow-sm">
-									OT Similares
-								</button>
-							</li>
-						</ul>					
-					</div>
-					<div class="p-6 bg-white border border-t-0 border-gray-200 rounded-b-lg shadow-sm" id="tabs-content">
-						<div id="tab-Tareas" class="tab-pane">
+					<ul class="nav nav-tabs mt-3" id="otTabs" role="tablist">
+						<li class="nav-item" role="presentation">
+							<button
+								class="nav-link active"
+								id="tareas-tab"
+								data-bs-toggle="tab"
+								data-bs-target="#tab-Tareas"
+								type="button"
+								role="tab"
+								aria-controls="tab-Tareas"
+								aria-selected="true">
+								Tareas Personal
+							</button>
+						</li>
+						<li class="nav-item" role="presentation">
+							<button
+								class="nav-link"
+								id="similares-tab"
+								data-bs-toggle="tab"
+								data-bs-target="#tab-OTSimilares"
+								type="button"
+								role="tab"
+								aria-controls="tab-OTSimilares"
+								aria-selected="false">
+								OT Similares
+							</button>
+						</li>
+					</ul>
+					<div class="tab-content border border-top-0 rounded-bottom p-3" id="otTabsContent">
+						<div class="tab-pane fade show active" id="tab-Tareas" role="tabpanel" aria-labelledby="tareas-tab" tabindex="0">
 							<!-- Contenido de la solapa Tareas Personal -->
-							<span>Aca van las Tareas</span>
+							{{-- <span>Aca van las Tareas</span> --}}
 							<table id='extras'class="table table-bordered table-hover">
 								<thead>
 									<th>Numero</th>
@@ -189,7 +191,7 @@
 								</tbody>
 							</table>							
 						</div>
-						<div id="tab-OTSimilares" class="tab-pane hidden">
+						<div class="tab-pane fade" id="tab-OTSimilares" role="tabpanel" aria-labelledby="similares-tab" tabindex="0">
 							<!-- Contenido de la solapa OT Similares -->
 							<span>Aca las OTs similares</span>
 						</div>
@@ -198,45 +200,14 @@
 			</div>
 		</div>
     </form>
-{{-- @stop
+@stop
 
 @section('css')
     <link rel="stylesheet" href="{{ asset('css/admin-custom.css') }}">
     @stack('styles')
 @stop
 
-@section('js') --}}
+@section('js')
+    @stack('scripts')
     <script src="/js/treeview.js"></script>
-
-    {{-- @stack('scripts') --}}
-    <script>
-		document.addEventListener('DOMContentLoaded', function () {
-			// 1. Seleccionamos correctamente los elementos del DOM
-			const buttons = document.querySelectorAll('.tab-btn');
-			const panes = document.querySelectorAll('.tab-pane');
-
-			buttons.forEach(button => {
-				button.addEventListener('click', () => {
-					const targetId = button.getAttribute('data-target');
-
-					// 2. Ocultar todos los contenidos
-					panes.forEach(pane => pane.classList.add('hidden'));
-
-					// 3. Restaurar los estilos por defecto de todos los botones
-					buttons.forEach(btn => {
-						btn.classList.add('bg-blue-600', 'text-black', 'shadow-sm');
-						btn.classList.remove('bg-gray-200', 'text-gray-800', 'hover:bg-gray-300');
-					});
-
-					// 4. Mostrar el contenido de la solapa seleccionada
-					document.getElementById(targetId).classList.remove('hidden');
-
-					// 5. Aplicar estilos activos al botón presionado
-					button.classList.add('bg-gray-200', 'text-gray-800', 'hover:bg-gray-300');
-					button.classList.remove('bg-blue-600', 'text-black', 'shadow-sm');
-				});
-			});
-		});
-    </script>
-{{-- @stop --}}
-</x-app-layout>
+@stop

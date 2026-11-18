@@ -27,7 +27,7 @@ class MantenimientoController extends Controller
         return view('mantenimiento.mantenimientoInicio');
     }
 
-    //Ruta: http://mantenimiento.test/Mantenimiento/ParqueMaquinas/Crisol N° 9
+    //Ruta: http://mantenimiento.test/Mantenimiento/ParqueMaquinas
     public function parqueMaquinas(): View
     {
         $grupos = Grupo::orderBy('ORDER', 'asc')->get();
