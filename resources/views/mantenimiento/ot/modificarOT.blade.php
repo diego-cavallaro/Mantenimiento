@@ -3,9 +3,9 @@
 @section('title', $title ?? 'Gestion de OTs')
 
 @section('content_header')
-    <h1>@yield('page-title', 'Edición de OT')</h1>
+    <h2>@yield('page-title', 'Edición de OT')</h2>
 @stop
-
+|
 @section('content')
 
 	<link rel="stylesheet" href="/css/4.6.3/font-awesome.min.css" />
@@ -16,13 +16,12 @@
     <form action="{{route('mantenimiento.parquemaquinas')}}" method="GET">
         @csrf
         {{-- <button id="btnRefrescar" class="display:none">Refrescar</button> --}}
-
 		<div class="container">
 			<div class="panel panel-primary">
-				<div class="panel-heading"><h4>OT: {{ $ordenTrabajo->ID }}</h4></div>
-				<div class="panel-body">
+				<div class="panel-heading"><h2>OT: {{ $ordenTrabajo->ID }}</h2></div>
+				<div class="panel-body p-1">
 					<div class="row">
-						<div class="col-md-6 border rounded">
+						<div class="card-body col-md-6 border rounded p-1">
 							<h5>{{ $maquina->first()->ID }}</h5>
 							{{-- <div class="overflow-auto flex-grow-1 pe-2" style="max-height: 400px;"> --}}
 							<ul id="tree1">
@@ -38,8 +37,8 @@
 							</ul>
 							{{-- </div> --}}
 						</div>
-						<div class="form-group col-md-6 border rounded">
-							<div class="form-group border rounded">
+						<div class="card-body col-md-6 border rounded p-1">
+							<div class="card-body border rounded p-1">
 								<input type="checkbox" id="chkFechaProgramacion" {{is_null($ordenTrabajo->PROGRAMMING_DATE) ? '' : 'checked'}}/>
 								<span>Con Fecha de Programación</span>
 								<div class="panel-body">
@@ -99,17 +98,15 @@
 						</div> --}}
 					</div>
 					<div class="row">
-						<div class="form-group col-md-12 border rounded">
+						<div class="card-body col-md-12 border rounded p-1">
 							<label for="observaciones">Observaciones</label>
 							<textarea id="observaciones" name="observaciones" class="form-control" rows	="4">{{ $ordenTrabajo->OBSERVATIONS }}</textarea>
 						</div>
 					</div>
 					<div class="row">
-						<div class="col-md-6 border rounded">
-							<div class="row">
-								<input type="checkbox" id="chkDeclararParada"/>
-								<span>Declarar Parada</span>
-							</div>
+						<div class="card-body col-md-6 border rounded p-1">
+							<input type="checkbox" id="chkDeclararParada"/>
+							<span>Declarar Parada</span>
 							<div class="row">
 								<div class="col-md-6">
 									<input type="date" id="fechaParada" name="fechaParada" class="form-control" disabled/>
@@ -123,7 +120,7 @@
 								</div>
 							</div>
 						</div>
-						<div class="col-md-6 border rounded">
+						<div class="card-body col-md-6 border rounded p-1">
 							<input type="checkbox" id="chkDeclararInicio"/>
 							<span>Declarar Inicio</span>
 							<div class="panel-body">
@@ -131,69 +128,73 @@
 							</div>
 						</div>
 					</div>
-					<!-- Solapas -->
-					<ul class="nav nav-tabs mt-3" id="otTabs" role="tablist">
-						<li class="nav-item" role="presentation">
-							<button
-								class="nav-link active"
-								id="tareas-tab"
-								data-bs-toggle="tab"
-								data-bs-target="#tab-Tareas"
-								type="button"
-								role="tab"
-								aria-controls="tab-Tareas"
-								aria-selected="true">
-								Tareas Personal
-							</button>
-						</li>
-						<li class="nav-item" role="presentation">
-							<button
-								class="nav-link"
-								id="similares-tab"
-								data-bs-toggle="tab"
-								data-bs-target="#tab-OTSimilares"
-								type="button"
-								role="tab"
-								aria-controls="tab-OTSimilares"
-								aria-selected="false">
-								OT Similares
-							</button>
-						</li>
-					</ul>
-					<div class="tab-content border border-top-0 rounded-bottom p-3" id="otTabsContent">
-						<div class="tab-pane fade show active" id="tab-Tareas" role="tabpanel" aria-labelledby="tareas-tab" tabindex="0">
-							<!-- Contenido de la solapa Tareas Personal -->
-							{{-- <span>Aca van las Tareas</span> --}}
-							<table id='extras'class="table table-bordered table-hover">
-								<thead>
-									<th>Numero</th>
-									<th>Fec.Inicio</th>
-									<th>Fec.Fin</th>
-									<th>Descripcion</th>
-									<th>Creada Por</th>
-									<th>Fecha Cierre</th>
-									<th>Cerrada por</th>
-								</thead>
-								<tbody>
-									@foreach ($ordenTrabajo->OrdenTrabajoTareas as $tarea)
-										{{-- {{dd($extra->Empleado)}}; --}}
-										<tr>
-											<td>{{$tarea->TASK_NO}}</td>
-											{{-- <td>{{ $extra->Empleado->Apellido.", ".$extra->Empleado->Nombre }}</td> --}}
-											<td class="text-center">{{ Carbon\Carbon::createFromDate($tarea->START_DATE)->format('d-m-Y') }}</td>
-											<td class="text-center">{{ Carbon\Carbon::createFromDate($tarea->END_DATE)->format('H:i:s') }} </td>
-											<td class="text-center">{{ $tarea->OBSERVATIONS }}</td>
-											<td>{{$tarea->USER}}</td>
-											<td class="text-center">{{ Carbon\Carbon::createFromDate($tarea->CLOSE_DATE)->format('d-m-Y') }}</td>
-											<td>{{$tarea->CLOSE_USER}}</td>
-										</tr>
-									@endforeach
-								</tbody>
-							</table>							
-						</div>
-						<div class="tab-pane fade" id="tab-OTSimilares" role="tabpanel" aria-labelledby="similares-tab" tabindex="0">
-							<!-- Contenido de la solapa OT Similares -->
-							<span>Aca las OTs similares</span>
+					<div class="row">
+						<!-- Solapas -->
+						<ul class="nav nav-tabs mt-3" id="otTabs" role="tablist">
+							<li class="nav-item" role="presentation">
+								<button
+									class="nav-link active"
+									id="tareas-tab"
+									data-bs-toggle="tab"
+									data-bs-target="#tab-Tareas"
+									type="button"
+									role="tab"
+									aria-controls="tab-Tareas"
+									aria-selected="true">
+									Tareas Personal
+								</button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button
+									class="nav-link"
+									id="similares-tab"
+									data-bs-toggle="tab"
+									data-bs-target="#tab-OTSimilares"
+									type="button"
+									role="tab"
+									aria-controls="tab-OTSimilares"
+									aria-selected="false">
+									OT Similares
+								</button>
+							</li>
+						</ul>
+					</div>
+					<div class="row">
+						<div class="tab-content border rounded border-top-0 rounded-bottom p-1" id="otTabsContent">
+							<div class="tab-pane fade show active" id="tab-Tareas" role="tabpanel" aria-labelledby="tareas-tab" tabindex="0">
+								<!-- Contenido de la solapa Tareas Personal -->
+								{{-- <span>Aca van las Tareas</span> --}}
+								<table id='extras'class="table table-bordered table-hover">
+									<thead>
+										<th>Numero</th>
+										<th>Fec.Inicio</th>
+										<th>Fec.Fin</th>
+										<th>Descripcion</th>
+										<th>Creada Por</th>
+										<th>Fecha Cierre</th>
+										<th>Cerrada por</th>
+									</thead>
+									<tbody>
+										@foreach ($ordenTrabajo->OrdenTrabajoTareas as $tarea)
+											{{-- {{dd($extra->Empleado)}}; --}}
+											<tr>
+												<td>{{$tarea->TASK_NO}}</td>
+												{{-- <td>{{ $extra->Empleado->Apellido.", ".$extra->Empleado->Nombre }}</td> --}}
+												<td class="text-center">{{ Carbon\Carbon::createFromDate($tarea->START_DATE)->format('d-m-Y') }}</td>
+												<td class="text-center">{{ Carbon\Carbon::createFromDate($tarea->END_DATE)->format('H:i:s') }} </td>
+												<td class="text-center">{{ $tarea->OBSERVATIONS }}</td>
+												<td>{{$tarea->USER}}</td>
+												<td class="text-center">{{ Carbon\Carbon::createFromDate($tarea->CLOSE_DATE)->format('d-m-Y') }}</td>
+												<td>{{$tarea->CLOSE_USER}}</td>
+											</tr>
+										@endforeach
+									</tbody>
+								</table>							
+							</div>
+							<div class="tab-pane fade" id="tab-OTSimilares" role="tabpanel" aria-labelledby="similares-tab" tabindex="0">
+								<!-- Contenido de la solapa OT Similares -->
+								<span>Aca las OTs similares</span>
+							</div>
 						</div>
 					</div>
 				</div>
