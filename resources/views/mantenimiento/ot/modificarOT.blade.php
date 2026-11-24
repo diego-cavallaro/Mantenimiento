@@ -27,7 +27,8 @@
 							<ul id="tree1">
 								@foreach($maquinaPartes as $maquinaParte)
 									<li>
-										<input type="checkbox" name="{{ $maquinaParte->PART_ID }}">
+										<input type="checkbox" id="{{ $maquinaParte->PART_ID }}" name="{{ $maquinaParte->PART_ID }}" 
+										    {{ in_array($maquinaParte->PART_ID, $parteMaquinasOT) ? 'checked' : '' }}>
 										{{ $maquinaParte->DESCRIPTION }}
 										@if(count($maquinaParte->Partes))
 											@include('manageChild',['childs' => $maquinaParte->Partes])

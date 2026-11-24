@@ -98,10 +98,15 @@ class MantenimientoController extends Controller
                           ->orderBy('FATHER_PART_ID')
                           ->orderBy('PART_ID')
                           ->get();
+
+        //Armamos el array con los Ids de Partes que vienen de la OT
+        $parteMaquinasOT = $ordenTrabajo->OrdenTrabajoPartes()->pluck('PART_ID')->toArray();
+        
         // dd($maquinaPartes);
         return view('mantenimiento.ot.modificarOT')
             ->with(compact('ordenTrabajo'))
             ->with(compact('maquinaPartes'))
+            ->With(compact('parteMaquinasOT'))
             ->with(compact('maquina'))
             ->with(compact('causas'))
             ->with(compact('tiposMantenimiento'))
