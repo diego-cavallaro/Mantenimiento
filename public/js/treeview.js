@@ -1,15 +1,18 @@
-$.fn.extend({
+$.fn.extend(
+{
     treed: function (o) {
   
       var openedClass = 'glyphicon-minus-sign';
       var closedClass = 'glyphicon-plus-sign';
      
       if (typeof o != 'undefined'){
-        if (typeof o.openedClass != 'undefined'){
-        openedClass = o.openedClass;
+        if (typeof o.openedClass != 'undefined')
+        {
+           openedClass = o.openedClass;
         }
-        if (typeof o.closedClass != 'undefined'){
-        closedClass = o.closedClass;
+        if (typeof o.closedClass != 'undefined')
+        {
+           closedClass = o.closedClass;
         }
       };
      

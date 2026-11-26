@@ -18,6 +18,7 @@ use App\Models\Mantenimiento\MaquinaParte;
 use App\Models\Mantenimiento\TipoMantenimiento;
 use App\Models\Mantenimiento\TipoTrabajo;
 use App\Models\Mantenimiento\OrdenTrabajo;
+use App\Models\Mantenimiento\HistorialDetencion;
 
 class MantenimientoController extends Controller
 {
@@ -98,6 +99,11 @@ class MantenimientoController extends Controller
                           ->orderBy('FATHER_PART_ID')
                           ->orderBy('PART_ID')
                           ->get();
+        
+        $ultimaDetencion = HistorialDetencion::where('ID_MACHINE', $machineId)
+                            ->whereNot('DELETED', 'Y')
+                            ->orderBy('STOP', 'desc')
+                            ->first();
 
         //Armamos el array con los Ids de Partes que vienen de la OT
         $parteMaquinasOT = $ordenTrabajo->OrdenTrabajoPartes()->pluck('PART_ID')->toArray();
@@ -108,6 +114,7 @@ class MantenimientoController extends Controller
             ->with(compact('maquinaPartes'))
             ->With(compact('parteMaquinasOT'))
             ->with(compact('maquina'))
+            ->with(compact('ultimaDetencion'))
             ->with(compact('causas'))
             ->with(compact('tiposMantenimiento'))
             ->with(compact('tiposTrabajo'))

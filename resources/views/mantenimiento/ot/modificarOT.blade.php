@@ -110,12 +110,14 @@
 							<span>Declarar Parada</span>
 							<div class="row">
 								<div class="col-md-6">
-									<input type="date" id="fechaParada" name="fechaParada" class="form-control" disabled/>
+									<input type="date" id="fechaParada" name="fechaParada" class="form-control" 
+									  value="{{ is_null($ultimaDetencion->STOP) ? '' : \Carbon\Carbon::parse($ultimaDetencion->STOP)->format('Y-m-d') }}"
+									  disabled/>
 								</div>
 								<div class="col-md-6">
-									<select id="estado" name="estado" class="form-control">
+									<select id="estado" name="estado" class="form-control" disabled>
 										@foreach ($estados as $estado)
-											<option value="{{ $estado->ID }}" >{{ $estado->DESCRIPTION }}</option>
+											<option value="{{ $estado->ID }}" {{$estado->ID == $ultimaDetencion->STATUS ? "selected" : ""}}>{{ $estado->DESCRIPTION }}</option>
 										@endforeach
 									</select>
 								</div>
@@ -125,7 +127,9 @@
 							<input type="checkbox" id="chkDeclararInicio"/>
 							<span>Declarar Inicio</span>
 							<div class="panel-body">
-								<input type="date" id="fechaInicio" name="fechaInicio" class="form-control" disabled/>
+								<input type="date" id="fechaInicio" name="fechaInicio" class="form-control" 
+								  value="{{ is_null($ultimaDetencion->START) ? '' : \Carbon\Carbon::parse($ultimaDetencion->START)->format('Y-m-d') }}"
+								  disabled/>
 							</div>
 						</div>
 					</div>
@@ -167,25 +171,25 @@
 								{{-- <span>Aca van las Tareas</span> --}}
 								<table id='extras'class="table table-bordered table-hover">
 									<thead>
-										<th>Numero</th>
+										<th>N°</th>
 										<th>Fec.Inicio</th>
 										<th>Fec.Fin</th>
 										<th>Descripcion</th>
 										<th>Creada Por</th>
-										<th>Fecha Cierre</th>
+										<th>Fec.Cierre</th>
 										<th>Cerrada por</th>
 									</thead>
 									<tbody>
 										@foreach ($ordenTrabajo->OrdenTrabajoTareas as $tarea)
 											{{-- {{dd($extra->Empleado)}}; --}}
 											<tr>
-												<td>{{$tarea->TASK_NO}}</td>
+												<td class="text-end">{{$tarea->TASK_NO}}</td>
 												{{-- <td>{{ $extra->Empleado->Apellido.", ".$extra->Empleado->Nombre }}</td> --}}
-												<td class="text-center">{{ Carbon\Carbon::createFromDate($tarea->START_DATE)->format('d-m-Y') }}</td>
-												<td class="text-center">{{ Carbon\Carbon::createFromDate($tarea->END_DATE)->format('H:i:s') }} </td>
-												<td class="text-center">{{ $tarea->OBSERVATIONS }}</td>
+												<td class="text-truncate">{{ Carbon\Carbon::createFromDate($tarea->START_DATE)->format('d-m-Y') }}</td>
+												<td class="text-truncate">{{ Carbon\Carbon::createFromDate($tarea->END_DATE)->format('d-m-Y') }} </td>
+												<td title = "{{ $tarea->OBSERVATIONS }}">{{ Illuminate\Support\Str::limit($tarea->OBSERVATIONS, 50) }}</td>
 												<td>{{$tarea->USER}}</td>
-												<td class="text-center">{{ Carbon\Carbon::createFromDate($tarea->CLOSE_DATE)->format('d-m-Y') }}</td>
+												<td class="text-truncate">{{ Carbon\Carbon::createFromDate($tarea->CLOSE_DATE)->format('d-m-Y') }}</td>
 												<td>{{$tarea->CLOSE_USER}}</td>
 											</tr>
 										@endforeach
