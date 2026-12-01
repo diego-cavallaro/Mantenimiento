@@ -20,4 +20,14 @@ class Maquina extends Model
     {
         return $this->hasOne(Categoria::class, 'ID', 'ID_CATEGORY');
     }
+
+    public function MaquinaPartes()
+    {
+        return $this->hasMany(MaquinaParte::class, 'MACHINE_ID', 'ID');
+    }
+
+    public function Estado()
+    {
+        return $this->hasOne(Estado::class, 'ID', 'STATUS');
+    }
 }

@@ -3,7 +3,7 @@
 @section('title', $title ?? 'Gestion de OTs')
 
 @section('content_header')
-    <h2>@yield('page-title', 'Edición de OT')</h2>
+    <h4>@yield('page-title', 'Edición de OT')</h4>
 @stop
 |
 @section('content')
@@ -18,59 +18,96 @@
         {{-- <button id="btnRefrescar" class="display:none">Refrescar</button> --}}
 		<div class="container">
 			<div class="panel panel-primary">
-				<div class="panel-heading"><h2>OT: {{ $ordenTrabajo->ID }}</h2></div>
+				<!-- Cabecera -->
+				<div class="panel-body col-md-12 p-1">
+					<div class="row border rounded">
+						<div class="card-body col-md-7 d-flex align-items-center p-1">
+							<h5 class="mb-0 text-truncate">OT: {{ $ordenTrabajo->ID." - ".$ordenTrabajo->ASSIGNED_TO }}</h5>
+						</div>
+						<div class="card-body text-end col-md-5 p-1">
+							<a class="btn btn-primary d-inline-flex align-items-center gap-2">
+								<i class="bi bi-save"></i>
+								<span>Guardar</span>
+							</a>
+							<a class="btn btn-secondary d-inline-flex align-items-center gap-2">
+								<i class="bi bi-x-circle"></i>
+								<span>Cancelar</span>
+							</a>
+						</div>
+					</div>
+				</div>
 				<div class="panel-body p-1">
 					<div class="row">
 						<div class="card-body col-md-6 border rounded p-1">
-							<h5>{{ $maquina->first()->ID }}</h5>
+							<div class="d-flex align-items-center gap-2">
+								<img src="{{ $maquina->first()->STATUS == 1 ? asset('images/bullet_green.png') : asset('images/bullet_red.png') }}"
+ 								 title="{{ is_null($maquina->first()->Estado) ? 'Trabajando' : $maquina->Estado->DESCRIPTION }}"
+								 alt="Estado" width="24" height="24" class="me-1">
+								<h5>{{ $maquina->first()->ID }}</h5>
+							</div>
 							{{-- <div class="overflow-auto flex-grow-1 pe-2" style="max-height: 400px;"> --}}
-							<ul id="tree1">
-								@foreach($maquinaPartes as $maquinaParte)
-									<li>
-										<input type="checkbox" id="{{ $maquinaParte->PART_ID }}" name="{{ $maquinaParte->PART_ID }}" 
-										    {{ in_array($maquinaParte->PART_ID, $parteMaquinasOT) ? 'checked' : '' }}>
-										{{ $maquinaParte->DESCRIPTION }}
-										@if(count($maquinaParte->Partes))
-											@include('manageChild',['childs' => $maquinaParte->Partes])
-										@endif
-									</li>
-								@endforeach
-							</ul>
-							{{-- </div> --}}
+							<div class="overflow-auto" style="height: 350px;">
+								<ul id="tree1">
+									@foreach($maquinaPartes as $maquinaParte)
+										<li>
+											<input type="checkbox" id="{{ $maquinaParte->PART_ID }}" name="{{ $maquinaParte->PART_ID }}" 
+												{{ in_array($maquinaParte->PART_ID, $parteMaquinasOT) ? 'checked' : '' }}>
+											{{ $maquinaParte->DESCRIPTION }}
+											@if(count($maquinaParte->Partes))
+												@include('manageChild',['childs' => $maquinaParte->Partes])
+											@endif
+										</li>
+									@endforeach
+								</ul>
+							</div>
 						</div>
-						<div class="card-body col-md-6 border rounded p-1">
-							<div class="card-body border rounded p-1">
-								<input type="checkbox" id="chkFechaProgramacion" {{is_null($ordenTrabajo->PROGRAMMING_DATE) ? '' : 'checked'}}/>
-								<span>Con Fecha de Programación</span>
-								<div class="panel-body">
-									<input type="date" id="fechaProgramacion" name="fechaProgramacion" class="form-control" 
-									   value="{{ is_null($ordenTrabajo->PROGRAMMING_DATE) ? '' : \Carbon\Carbon::parse($ordenTrabajo->PROGRAMMING_DATE)->format('Y-m-d') }}"
-									   {{ is_null($ordenTrabajo->PROGRAMMING_DATE) ? 'disabled' : ''}}/>
+						<div class="col-md-6 border rounded p-1">
+							{{-- Fila 1: Fecha de Programación y Tipo Mantenimiento --}}
+							<div class="row g-2 mb-2 align-items-end">
+								{{-- <div class="card-body col-md-6 border rounded p-1"> --}}
+								<div class="form-check col-md-6 border rounded p-1">
+									<input type="checkbox" id="chkFechaProgramacion" onclick="marcarDesmarcar()" {{is_null($ordenTrabajo->PROGRAMMING_DATE) ? '' : 'checked'}}/>
+									<span>Con Fecha de Programación</span>
+									<div class="panel-body">
+										<input type="date" id="fechaProgramacion" name="fechaProgramacion" class="form-control" style="width: 150px;"
+										value="{{ is_null($ordenTrabajo->PROGRAMMING_DATE) ? '' : \Carbon\Carbon::parse($ordenTrabajo->PROGRAMMING_DATE)->format('Y-m-d') }}"
+										{{ is_null($ordenTrabajo->PROGRAMMING_DATE) ? 'disabled' : ''}}/>
+									</div>
+								</div>
+								<div class="card-body col-md-6 p-1">
+									<label for="tipoMantenimiento">Tipo Mantenimiento</label>
+									<select id="tipoMantenimiento" name="tipoMantenimiento" class="form-control" style="width: 150px;">
+										@foreach ($tiposMantenimiento as $tipo)
+											<option value="{{ $tipo->ID }}" {{$tipo->ID == $ordenTrabajo->MAINTENANCE_TYPE ? "selected" : ""}}>{{ $tipo->ID }}</option>
+										@endforeach
+									</select>
 								</div>
 							</div>
-							<div>
-								<label for="tipoMantenimiento">Tipo Mantenimiento</label>
-								<select id="tipoMantenimiento" name="tipoMantenimiento" class="form-control">
-									@foreach ($tiposMantenimiento as $tipo)
-										<option value="{{ $tipo->ID }}" {{$tipo->ID == $ordenTrabajo->MAINTENANCE_TYPE ? "selected" : ""}}>{{ $tipo->ID }}</option>
-									@endforeach
-								</select>
+						    {{-- Fila 2: Tipo Trabajo y Causa --}}
+							<div class="row g-2 align-items-end">
+								<div class="col-md-6">
+									<label for="tipoTrabajo">Tipo Trabajo</label>
+									<select id="tipoTrabajo" name="tipoTrabajo" class="form-control" style="width: 150px;">
+										@foreach ($tiposTrabajo as $tipoTrabajo)
+											<option value="{{ $tipoTrabajo->ID }}" {{$tipoTrabajo->ID == $ordenTrabajo->JOB_TYPE ? "selected" : ""}}>{{ $tipoTrabajo->ID }}</option>
+										@endforeach
+									</select>
+								</div>
+								<div class="col-md-6">
+									<label for="causa">Causa</label>
+									<select id="causa" name="causa" class="form-control" style="width: 180px;">
+										@foreach ($causas as $causa)
+											<option value="{{ $causa->ID }}" {{$causa->ID == $ordenTrabajo->ID_STOP_CAUSE ? "selected" : ""}}>{{ $causa->DESCRIPTION }}</option>
+										@endforeach
+									</select>
+								</div>
 							</div>
-							<div>
-								<label for="tipoTrabajo">Tipo Trabajo</label>
-								<select id="tipoTrabajo" name="tipoTrabajo" class="form-control">
-									@foreach ($tiposTrabajo as $tipoTrabajo)
-										<option value="{{ $tipoTrabajo->ID }}" {{$tipoTrabajo->ID == $ordenTrabajo->JOB_TYPE ? "selected" : ""}}>{{ $tipoTrabajo->ID }}</option>
-									@endforeach
-								</select>
-							</div>
-							<div>
-								<label for="causa">Causa</label>
-								<select id="causa" name="causa" class="form-control">
-									@foreach ($causas as $causa)
-										<option value="{{ $causa->ID }}" {{$causa->ID == $ordenTrabajo->ID_STOP_CAUSE ? "selected" : ""}}>{{ $causa->DESCRIPTION }}</option>
-									@endforeach
-								</select>
+							{{-- Fila 3: Observaciones --}}
+							<div class="row g-2 align-items-end">
+								<div class="card-body col-md-12 p-1">
+									<label for="observaciones">Observaciones</label>
+									<textarea id="observaciones" name="observaciones" class="form-control" rows	="8">{{ $ordenTrabajo->OBSERVATIONS }}</textarea>
+								</div>
 							</div>
 						</div>
 						{{-- <div class="col-md-6">
@@ -98,13 +135,8 @@
 								{!! Form::close() !!}
 						</div> --}}
 					</div>
-					<div class="row">
-						<div class="card-body col-md-12 border rounded p-1">
-							<label for="observaciones">Observaciones</label>
-							<textarea id="observaciones" name="observaciones" class="form-control" rows	="4">{{ $ordenTrabajo->OBSERVATIONS }}</textarea>
-						</div>
-					</div>
-					<div class="row">
+					{{-- Se comenta ya que la gestión de parada de máquina se mudara a otro circuíto --}}
+					{{-- <div class="row">
 						<div class="card-body col-md-6 border rounded p-1">
 							<input type="checkbox" id="chkDeclararParada"/>
 							<span>Declarar Parada</span>
@@ -131,7 +163,7 @@
 								  value="{{ is_null($ultimaDetencion->START) ? '' : \Carbon\Carbon::parse($ultimaDetencion->START)->format('Y-m-d') }}"
 								  disabled/>
 							</div>
-						</div>
+						</div> --}}
 					</div>
 					<div class="row">
 						<!-- Solapas -->
@@ -171,6 +203,12 @@
 								{{-- <span>Aca van las Tareas</span> --}}
 								<table id='extras'class="table table-bordered table-hover">
 									<thead>
+										<th>
+											<!-- Botón Nueva -->
+											<button title="Nueva Tarea" type="button" class="btn btn-outline-secondary d-inline-flex align-items-center">
+												<i class="bi bi-plus-circle"></i>
+											</button>												
+										</th>
 										<th>N°</th>
 										<th>Fec.Inicio</th>
 										<th>Fec.Fin</th>
@@ -183,6 +221,12 @@
 										@foreach ($ordenTrabajo->OrdenTrabajoTareas as $tarea)
 											{{-- {{dd($extra->Empleado)}}; --}}
 											<tr>
+												<td>
+													<!-- Botón Editar -->
+													<button title="Editar Tarea" type="button" class="btn btn-outline-secondary d-inline-flex align-items-center">
+														<i class="bi bi-pencil-square"></i>
+													</button>													
+												</td>
 												<td class="text-end">{{$tarea->TASK_NO}}</td>
 												{{-- <td>{{ $extra->Empleado->Apellido.", ".$extra->Empleado->Nombre }}</td> --}}
 												<td class="text-truncate">{{ Carbon\Carbon::createFromDate($tarea->START_DATE)->format('d-m-Y') }}</td>
@@ -216,4 +260,17 @@
 @section('js')
     @stack('scripts')
     <script src="/js/treeview.js"></script>
+
+	<script>
+        function marcarDesmarcar()
+        {
+            var value = $('#chkFechaProgramacion').is(':checked');
+			$('#fechaProgramacion').prop('disabled', !value);
+
+			if (!value) 
+			{
+				$('#fechaProgramacion').val('');
+			}			
+		}
+	</script>
 @stop

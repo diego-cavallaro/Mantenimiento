@@ -91,7 +91,9 @@ class MantenimientoController extends Controller
                                       ->where('ID', $otNro)->first();
         $machineId = $ordenTrabajo->MACHINE_ID;
  
-        $maquina = Maquina::where('ID', $machineId)->get();
+        $maquina = Maquina::with('Estado')
+                            ->where('ID', $machineId)
+                            ->get();
         
         $maquinaPartes = MaquinaParte::where('MACHINE_ID', $machineId)
                           ->whereNot('DELETED', 'Y')
@@ -100,10 +102,10 @@ class MantenimientoController extends Controller
                           ->orderBy('PART_ID')
                           ->get();
         
-        $ultimaDetencion = HistorialDetencion::where('ID_MACHINE', $machineId)
-                            ->whereNot('DELETED', 'Y')
-                            ->orderBy('STOP', 'desc')
-                            ->first();
+        // $ultimaDetencion = HistorialDetencion::where('ID_MACHINE', $machineId)
+        //                     ->whereNot('DELETED', 'Y')
+        //                     ->orderBy('STOP', 'desc')
+        //                     ->first();
 
         //Armamos el array con los Ids de Partes que vienen de la OT
         $parteMaquinasOT = $ordenTrabajo->OrdenTrabajoPartes()->pluck('PART_ID')->toArray();
@@ -114,7 +116,7 @@ class MantenimientoController extends Controller
             ->with(compact('maquinaPartes'))
             ->With(compact('parteMaquinasOT'))
             ->with(compact('maquina'))
-            ->with(compact('ultimaDetencion'))
+            // ->with(compact('ultimaDetencion'))
             ->with(compact('causas'))
             ->with(compact('tiposMantenimiento'))
             ->with(compact('tiposTrabajo'))
