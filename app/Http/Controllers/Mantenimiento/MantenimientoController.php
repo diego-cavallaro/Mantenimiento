@@ -122,4 +122,57 @@ class MantenimientoController extends Controller
             ->with(compact('tiposTrabajo'))
             ->with(compact('estados'));
     }
+
+    public function update(Request $request): RedirectResponse
+    {
+        
+        DB::beginTransaction();
+        try {
+            //dd($request->all()["RowId"]);
+            
+            $ordenTrabajo = OrdenTrabajo::find($request->all()["otNro"]);
+            //dd($request->all());
+
+            if($request->has('chkFechaProgramacion'))
+            {
+                $ordenTrabajo->PROGRAMMING_DATE = Carbon::parse($request->all()['fechaProgramacion'])->format('Ymd');
+            }
+            else
+            {
+                $ordenTrabajo->PROGRAMMING_DATE = null;
+            }
+            $ordenTrabajo->MAINTENANCE_TYPE = $request->all()['tipoMantenimiento'];
+            $ordenTrabajo->JOB_TYPE = $request->all()['tipoTrabajo'];
+            $ordenTrabajo->ID_STOP_CAUSE = $request->all()['causa'];
+            $ordenTrabajo->OBSERVATIONS = $request->all()['observaciones'];
+            $ordenTrabajo->FECHA_UPDATE = Carbon::now()->format('Ymd');
+
+            $ordenTrabajo->save();
+
+            // $extra = Extra::find($request->all()['RowId']);
+
+            // //Acomodamos horas con la fecha
+            // $extraDesde = Carbon::parse($request->all()['Fecha'])->format('Ymd')." ".Carbon::parse($request->all()['Desde'])->format('H:i:s');
+            // $extraHasta = Carbon::parse($request->all()['Fecha'])->format('Ymd')." ".Carbon::parse($request->all()['Hasta'])->format('H:i:s');
+
+            // $extra->LegLegajo = $request->all()['Empleado'];
+            // $extra->Fecha = Carbon::parse($request->all()['Fecha'])->format('Ymd');
+            // $extra->Extras = Carbon::parse($extraDesde)->diffInMinutes(Carbon::parse($extraHasta));
+            // $extra->ID_Motivo = $request->all()['Motivo'];
+            // $extra->area = $empleado->Area;
+            // $extra->sector = $empleado->Sector;
+            // $extra->Observaciones = $request->all()['Observaciones'];
+            // $extra->Desde = $extraDesde;
+            // $extra->Hasta = $extraHasta;
+
+            // $extra->save();
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            dd($e);
+            return redirect()->route('mantenimiento.parquemaquinas')->with("error","Error al intentar grabar");
+        }
+        return redirect()->route('mantenimiento.parquemaquinas')->with("success","Modificado con éxito");
+    }
 }

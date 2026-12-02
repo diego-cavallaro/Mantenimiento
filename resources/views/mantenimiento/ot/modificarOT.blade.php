@@ -13,7 +13,7 @@
 
     <link href="/css/treeview.css" rel="stylesheet">
 
-    <form action="{{route('mantenimiento.parquemaquinas')}}" method="GET">
+    <form  action="{{ route('mantenimiento.OT.update')}}" method="POST">
         @csrf
         {{-- <button id="btnRefrescar" class="display:none">Refrescar</button> --}}
 		<div class="container">
@@ -23,12 +23,18 @@
 					<div class="row border rounded">
 						<div class="card-body col-md-7 d-flex align-items-center p-1">
 							<h5 class="mb-0 text-truncate">OT: {{ $ordenTrabajo->ID." - ".$ordenTrabajo->ASSIGNED_TO }}</h5>
+							<input type="hidden" id="otNro" name="otNro" value="{{ $ordenTrabajo->ID }}">
 						</div>
 						<div class="card-body text-end col-md-5 p-1">
-							<a class="btn btn-primary d-inline-flex align-items-center gap-2">
+							{{-- <a class="btn btn-primary d-inline-flex align-items-center gap-2">
 								<i class="bi bi-save"></i>
 								<span>Guardar</span>
-							</a>
+							</a> --}}
+							<button type="submit" id="btnGrabar" class="btn btn-primary d-inline-flex align-items-center gap-2" 
+							    onclick="deshabilitaGraba(this);">
+								<i class="bi bi-save"></i>
+								<span>Guardar</span>
+							</button>
 							<a class="btn btn-secondary d-inline-flex align-items-center gap-2">
 								<i class="bi bi-x-circle"></i>
 								<span>Cancelar</span>
@@ -50,7 +56,7 @@
 								<ul id="tree1">
 									@foreach($maquinaPartes as $maquinaParte)
 										<li>
-											<input type="checkbox" id="{{ $maquinaParte->PART_ID }}" name="{{ $maquinaParte->PART_ID }}" 
+											<input type="checkbox" id="part.{{ $maquinaParte->PART_ID }}" name="part.{{ $maquinaParte->PART_ID }}" 
 												{{ in_array($maquinaParte->PART_ID, $parteMaquinasOT) ? 'checked' : '' }}>
 											{{ $maquinaParte->DESCRIPTION }}
 											@if(count($maquinaParte->Partes))
@@ -66,7 +72,7 @@
 							<div class="row g-2 mb-2 align-items-end">
 								{{-- <div class="card-body col-md-6 border rounded p-1"> --}}
 								<div class="form-check col-md-6 border rounded p-1">
-									<input type="checkbox" id="chkFechaProgramacion" onclick="marcarDesmarcar()" {{is_null($ordenTrabajo->PROGRAMMING_DATE) ? '' : 'checked'}}/>
+									<input type="checkbox" id="chkFechaProgramacion" name="chkFechaProgramacion" onclick="marcarDesmarcar()" {{is_null($ordenTrabajo->PROGRAMMING_DATE) ? '' : 'checked'}}/>
 									<span>Con Fecha de Programación</span>
 									<div class="panel-body">
 										<input type="date" id="fechaProgramacion" name="fechaProgramacion" class="form-control" style="width: 150px;"
@@ -272,5 +278,13 @@
 				$('#fechaProgramacion').val('');
 			}			
 		}
-	</script>
+
+        function deshabilitaGraba(sender)
+        {
+            sender.disabled= true;
+            sender.innerHTML = "<span class='spinner-border spinner-border-sm' role='status' aria-hidden='true'></span> Grabando...";
+            sender.form.submit();
+        }
+
+    </script>
 @stop
