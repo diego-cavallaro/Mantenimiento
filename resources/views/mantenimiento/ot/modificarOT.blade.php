@@ -24,6 +24,9 @@
 						<div class="card-body col-md-7 d-flex align-items-center p-1">
 							<h5 class="mb-0 text-truncate">OT: {{ $ordenTrabajo->ID." - ".$ordenTrabajo->ASSIGNED_TO }}</h5>
 							<input type="hidden" id="otNro" name="otNro" value="{{ $ordenTrabajo->ID }}">
+							{{-- @foreach($parteMaquinasOT as $parteMaquina)
+								<input type="hidden" id="partList[]" name="partList[]" value="{{ $parteMaquina }}">
+							@endforeach--}}
 						</div>
 						<div class="card-body text-end col-md-5 p-1">
 							{{-- <a class="btn btn-primary d-inline-flex align-items-center gap-2">

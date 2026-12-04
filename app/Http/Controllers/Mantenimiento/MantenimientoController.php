@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Models\Mantenimiento\Causa;
 use App\Models\Mantenimiento\Estado;
@@ -18,7 +19,7 @@ use App\Models\Mantenimiento\MaquinaParte;
 use App\Models\Mantenimiento\TipoMantenimiento;
 use App\Models\Mantenimiento\TipoTrabajo;
 use App\Models\Mantenimiento\OrdenTrabajo;
-use App\Models\Mantenimiento\HistorialDetencion;
+use App\Models\Mantenimiento\OrdenTrabajoParte;
 
 class MantenimientoController extends Controller
 {
@@ -128,11 +129,27 @@ class MantenimientoController extends Controller
         
         DB::beginTransaction();
         try {
-            //dd($request->all()["RowId"]);
-            
-            $ordenTrabajo = OrdenTrabajo::find($request->all()["otNro"]);
-            //dd($request->all());
+            $usuario = Auth::user()->name; // conservo $usuario por si necesacita en otra función
+            // dd($usuario);
 
+            //Obtenemos la OT para modificarla y sus partes asociadas
+            $ordenTrabajo = OrdenTrabajo::with('OrdenTrabajoPartes')
+                                          ->where('ID', $request->all()["otNro"])->first();
+
+            //uArmamos el array con los Ids de Partes que vienen de la OT
+            $partesMaquinaOT = $ordenTrabajo->OrdenTrabajoPartes()->pluck('PART_ID')->toArray();
+            // dd($partesMaquinaOT);
+
+            //Armamos el Array de Partes de maquina que vino de la vista
+            $partesVista = collect($request->all())
+                    ->keys()
+                    ->filter(fn (string $key) => str_starts_with($key, 'part_'))
+                    ->map(fn ($key) => Str::after($key, 'part_'))
+                    ->values()
+                    ->all();
+            // dd($partesVista);
+
+            // 1 - Grabamos los datos de la OT
             if($request->has('chkFechaProgramacion'))
             {
                 $ordenTrabajo->PROGRAMMING_DATE = Carbon::parse($request->all()['fechaProgramacion'])->format('Ymd');
@@ -145,27 +162,34 @@ class MantenimientoController extends Controller
             $ordenTrabajo->JOB_TYPE = $request->all()['tipoTrabajo'];
             $ordenTrabajo->ID_STOP_CAUSE = $request->all()['causa'];
             $ordenTrabajo->OBSERVATIONS = $request->all()['observaciones'];
-            $ordenTrabajo->FECHA_UPDATE = Carbon::now()->format('Ymd');
+            $ordenTrabajo->FECHA_UPDATE = Carbon::now()->format('Ymd H:i:s');
+            $ordenTrabajo->USUARIO_UPDATE = $usuario;
 
             $ordenTrabajo->save();
 
-            // $extra = Extra::find($request->all()['RowId']);
+            // 2 - Grabamos las partes nuevas asociadas en la Vista
+            foreach ($partesVista as $parteId) {
+                if (!in_array($parteId, $partesMaquinaOT)) 
+                {
+                    $ordenParte = new OrdenTrabajoParte();
+                    $ordenParte->WO_ID = $request->all()["otNro"];
+                    $ordenParte->MACHINE_ID = $ordenTrabajo->MACHINE_ID;
+                    $ordenParte->PART_ID = $parteId;
 
-            // //Acomodamos horas con la fecha
-            // $extraDesde = Carbon::parse($request->all()['Fecha'])->format('Ymd')." ".Carbon::parse($request->all()['Desde'])->format('H:i:s');
-            // $extraHasta = Carbon::parse($request->all()['Fecha'])->format('Ymd')." ".Carbon::parse($request->all()['Hasta'])->format('H:i:s');
+                    $ordenParte->save();
+                }
+            }
 
-            // $extra->LegLegajo = $request->all()['Empleado'];
-            // $extra->Fecha = Carbon::parse($request->all()['Fecha'])->format('Ymd');
-            // $extra->Extras = Carbon::parse($extraDesde)->diffInMinutes(Carbon::parse($extraHasta));
-            // $extra->ID_Motivo = $request->all()['Motivo'];
-            // $extra->area = $empleado->Area;
-            // $extra->sector = $empleado->Sector;
-            // $extra->Observaciones = $request->all()['Observaciones'];
-            // $extra->Desde = $extraDesde;
-            // $extra->Hasta = $extraHasta;
-
-            // $extra->save();
+            // 3 - Eliminamos las partes que no vinieron de la Vista
+            foreach ($partesMaquinaOT as $parteId) {
+                if (!in_array($parteId, $partesVista)) 
+                {
+                    $ordenParte = OrdenTrabajoParte::where('WO_ID', $request->all()["otNro"])
+                                    ->where('MACHINE_ID', $ordenTrabajo->MACHINE_ID)
+                                    ->where('PART_ID', $parteId)
+                                    ->delete();
+                }
+            }
 
             DB::commit();
         } catch (\Exception $e) {
