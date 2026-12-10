@@ -1,7 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Mantenimiento\MantenimientoController;
+use App\Http\Controllers\Mantenimiento\OrdenTrabajoController;
+use App\Http\Controllers\Mantenimiento\OrdenTrabajoTareaController;
 
 Route::middleware
     (
@@ -13,27 +14,34 @@ Route::middleware
     )->group
         (
             function () 
-                {
-                    Route::get('/Mantenimiento/Inicio', [MantenimientoController::class, 'index'])->name('mantenimiento.show');
-                    Route::get('/Mantenimiento/ParqueMaquinas', [MantenimientoController::class, 'parqueMaquinas'])->name('mantenimiento.parquemaquinas');
-                    // Route::post('/Extras/FilterC/', [ExtraController::class, 'filterCarga'])->name('extras.filtercarga');
-                    Route::get('/Mantenimiento/OT/Crear/{machineId}', [MantenimientoController::class, 'nuevaOT'])->name('mantenimiento.OT.nueva');
-                    Route::get('/Mantenimiento/OT/Modificar/{otNro}', [MantenimientoController::class, 'modificarOT'])->name('mantenimiento.OT.modificar');
-                    Route::post('/Mantenimiento/OT/Update', [MantenimientoController::class, 'update'])->name('mantenimiento.OT.update');
-                    // Route::post('/Extras/Store', [ExtraController::class, 'store'])->name('extras.store');
-                    // Route::get('/Extras/Eliminar/{rowId}', [ExtraController::class, 'eliminar'])->name('extras.eliminar');
+            {
+                Route::get('/Mantenimiento/Inicio', [OrdenTrabajoController::class, 'index'])->name('mantenimiento.show');
+                Route::get('/Mantenimiento/ParqueMaquinas', [OrdenTrabajoController::class, 'parqueMaquinas'])->name('mantenimiento.parquemaquinas');
+                //------------------------------------------ Ordenes de Trabajo ------------------------------------------
+                // Route::post('/Extras/FilterC/', [ExtraController::class, 'filterCarga'])->name('extras.filtercarga');
+                Route::get('/Mantenimiento/OT/Crear/{machineId}', [OrdenTrabajoController::class, 'nuevaOT'])->name('mantenimiento.OT.nueva');
+                Route::get('/Mantenimiento/OT/Modificar/{otNro}', [OrdenTrabajoController::class, 'modificarOT'])->name('mantenimiento.OT.modificar');
+                Route::post('/Mantenimiento/OT/Update', [OrdenTrabajoController::class, 'update'])->name('mantenimiento.OT.update');
+                //------------------------------------------ Tareas de Ordenes de Trabajo ----------------------------------
+                Route::get('/Mantenimiento/OT/Tarea/Crear/{otNro}', [OrdenTrabajoTareaController::class, 'nuevaTarea'])->name('mantenimiento.OT.tarea.crear');
+                Route::post('/Mantenimiento/OT/Tarea/Store', [OrdenTrabajoTareaController::class, 'store'])->name('mantenimiento.OT.tarea.store');
+                Route::get('/Mantenimiento/OT/Tarea/Modificar/{otNro}/{tareaNro}', [OrdenTrabajoTareaController::class, 'modificarTarea'])->name('mantenimiento.OT.tarea.modificar');
+                Route::put('/Mantenimiento/OT/Tarea/Update/{tarea}', [OrdenTrabajoTareaController::class, 'update'])->name('mantenimiento.OT.tarea.update');
 
-                    // Route::get('/Extras/Aprobacion', [ExtraController::class, 'aprobacion'])->name('extras.aprobacion');
-                    // Route::post('/Extras/FilterA/', [ExtraController::class, 'filterAprobacion'])->name('extras.filteraprobacion');
-                    // Route::get('/Extras/Cierre', [ExtraController::class, 'cierre'])->name('extras.cierre');
-                    // Route::post('/Extras/FilterCi/', [ExtraController::class, 'filterCierre'])->name('extras.filtercierre');
+                // Route::post('/Extras/Store', [ExtraController::class, 'store'])->name('extras.store');
+                // Route::get('/Extras/Eliminar/{rowId}', [ExtraController::class, 'eliminar'])->name('extras.eliminar');
 
-                    // Route::post('/Extras/Aprobar', [ExtraController::class, 'aprobar'])->name('extras.aprobar');
-                    // Route::post('/Extras/Cerrar', [ExtraController::class, 'cerrar'])->name('extras.cerrar');
+                // Route::get('/Extras/Aprobacion', [ExtraController::class, 'aprobacion'])->name('extras.aprobacion');
+                // Route::post('/Extras/FilterA/', [ExtraController::class, 'filterAprobacion'])->name('extras.filteraprobacion');
+                // Route::get('/Extras/Cierre', [ExtraController::class, 'cierre'])->name('extras.cierre');
+                // Route::post('/Extras/FilterCi/', [ExtraController::class, 'filterCierre'])->name('extras.filtercierre');
 
-                    // Route::post('Extras/export/{fechaCierre}', [ExtraController::class, 'exportCierreToExcel'])->name('extras.export');
+                // Route::post('/Extras/Aprobar', [ExtraController::class, 'aprobar'])->name('extras.aprobar');
+                // Route::post('/Extras/Cerrar', [ExtraController::class, 'cerrar'])->name('extras.cerrar');
 
-                    // Route::get('Extras/Cierres/', [ExtraController::class, 'historicoCierres'])->name('extras.historicocierres');
-                    // Route::post('Extras/FilterCierre/', [ExtraController::class, 'historicoCierresFilter'])->name('extras.historicocierresfilter');
-                }
-            );
+                // Route::post('Extras/export/{fechaCierre}', [ExtraController::class, 'exportCierreToExcel'])->name('extras.export');
+
+                // Route::get('Extras/Cierres/', [ExtraController::class, 'historicoCierres'])->name('extras.historicocierres');
+                // Route::post('Extras/FilterCierre/', [ExtraController::class, 'historicoCierresFilter'])->name('extras.historicocierresfilter');
+            }
+        );

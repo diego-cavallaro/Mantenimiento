@@ -21,7 +21,7 @@ use App\Models\Mantenimiento\TipoTrabajo;
 use App\Models\Mantenimiento\OrdenTrabajo;
 use App\Models\Mantenimiento\OrdenTrabajoParte;
 
-class MantenimientoController extends Controller
+class OrdenTrabajoController extends Controller
 {
     public function index(): View
     {
