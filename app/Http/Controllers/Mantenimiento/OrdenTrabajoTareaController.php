@@ -52,7 +52,7 @@ class OrdenTrabajoTareaController extends Controller
         // $tarea->update($validated);
 
         return redirect()
-            ->route('tareas.index')
+            ->route('mantenimiento.OT.modificar', $tarea->WO_ID)
             ->with('success', 'Registro actualizado correctamente.');
     }    
 }

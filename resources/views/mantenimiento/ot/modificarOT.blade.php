@@ -214,7 +214,8 @@
 									<thead>
 										<th>
 											<!-- Botón Nueva -->
-											<button title="Nueva Tarea" type="button" class="btn btn-outline-secondary d-inline-flex align-items-center">
+											<button title="Nueva Tarea" type="button" class="btn btn-outline-secondary d-inline-flex align-items-center"
+											    data-bs-toggle="modal" data-bs-target="#crearTareaModal">
 												<i class="bi bi-plus-circle"></i>
 											</button>												
 										</th>
@@ -259,6 +260,60 @@
 			</div>
 		</div>
     </form>
+	<!-- Modal Bootstrap 5 - Nueva Tarea -->
+	<div class="modal fade" id="crearTareaModal" tabindex="-1" aria-labelledby="crearTareaModalLabel" aria-hidden="true">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<form action="{{ route('mantenimiento.OT.tarea.store') }}" method="POST">
+					@csrf
+
+					<div class="modal-header">
+						<h5 class="modal-title" id="crearTareaModalLabel">Nueva Tarea</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+					</div>
+
+					<div class="modal-body">
+						<div class="mb-3">
+							<label for="fechaInicio" class="form-label">Fecha Inicio</label>
+							<input type="datetime-local" id="fechaInicio" name="fechaInicio" 
+							       class="form-control @error('fechaInicio') is-invalid @enderror" 
+							       style="width: 250px;"
+								   value="{{ old('fechaInicio', \Carbon\Carbon::now()->format('Y-m-d\TH:i:s')) }}"/>							
+							@error('titulo')
+								<div class="invalid-feedback">{{ $message }}</div>
+							@enderror
+						</div>
+
+						<div class="mb-3">
+							<label for="fechaFinalizado" class="form-label">Fecha Finalización</label>
+							<input type="date" id="fechaFinalizado" name="fechaFinalizado" 
+							       class="form-control" 
+							       style="width: 150px;"
+								   value="{{ Carbon\Carbon::now()->format('d/m/Y H:i:s') }}"/>							
+						</div>
+
+						<div class="mb-3">
+							<label for="descripcion" class="form-label">Descripción</label>
+							<textarea
+								id="descripcion"
+								name="descripcion"
+								rows="3"
+								class="form-control @error('descripcion') is-invalid @enderror"
+							>{{ old('descripcion') }}</textarea>
+							@error('descripcion')
+								<div class="invalid-feedback">{{ $message }}</div>
+							@enderror
+						</div>
+					</div>
+
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+						<button type="submit" class="btn btn-primary">Guardar</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>	
 @stop
 
 @section('css')
