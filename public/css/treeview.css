@@ -54,6 +54,7 @@
 
 .indicator {
     margin-right:5px;
+    cursor:pointer;
 }
 
 .tree li a {
