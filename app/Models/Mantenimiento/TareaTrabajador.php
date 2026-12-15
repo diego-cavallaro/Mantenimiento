@@ -11,8 +11,12 @@ class TareaTrabajador extends Model
 
     protected $table = 'WORK_ORDER_WORKERS';
     // protected $primaryKey = 'ID';
+    public $incrementing = false;
     public $timestamps = false;
     protected $connection = 'Mantenimiento';
 
-    
+    public function Empleado()
+    {
+        return $this->hasOne(Empleado::class, 'ID', 'EMPLOYEE_ID');
+    }
 }

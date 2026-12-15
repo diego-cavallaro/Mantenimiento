@@ -10,7 +10,8 @@ class OrdenTrabajoTarea extends Model
     use Compoships;
     
     protected $table = 'WORK_ORDER_TASKS';
-    protected $primaryKey = 'ID';
+    // protected $primaryKey = 'ID';
+    public $incrementing = false;
     public $timestamps = false;
     protected $connection = 'Mantenimiento';
 

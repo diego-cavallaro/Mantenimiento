@@ -26,7 +26,7 @@ Route::middleware
                 Route::get('/Mantenimiento/OT/Tarea/Crear/{otNro}', [OrdenTrabajoTareaController::class, 'nuevaTarea'])->name('mantenimiento.OT.tarea.crear');
                 Route::post('/Mantenimiento/OT/Tarea/Store', [OrdenTrabajoTareaController::class, 'store'])->name('mantenimiento.OT.tarea.store');
                 Route::get('/Mantenimiento/OT/Tarea/Modificar/{otNro}/{tareaNro}', [OrdenTrabajoTareaController::class, 'modificarTarea'])->name('mantenimiento.OT.tarea.modificar');
-                Route::put('/Mantenimiento/OT/Tarea/Update/{tarea}', [OrdenTrabajoTareaController::class, 'update'])->name('mantenimiento.OT.tarea.update');
+                Route::put('/Mantenimiento/OT/Tarea/Update/{otNro}/{tareaNro}', [OrdenTrabajoTareaController::class, 'update'])->name('mantenimiento.OT.tarea.update');
 
                 // Route::post('/Extras/Store', [ExtraController::class, 'store'])->name('extras.store');
                 // Route::get('/Extras/Eliminar/{rowId}', [ExtraController::class, 'eliminar'])->name('extras.eliminar');

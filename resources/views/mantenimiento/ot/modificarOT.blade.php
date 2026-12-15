@@ -17,6 +17,28 @@
         @csrf
         {{-- <button id="btnRefrescar" class="display:none">Refrescar</button> --}}
 		<div class="container">
+			@if (session('success'))
+				<div class="alert alert-success alert-dismissible fade show" role="alert">
+					{{ session('success') }}
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+				</div>
+			@endif
+			@if (session('error'))
+				<div class="alert alert-danger alert-dismissible fade show" role="alert">
+					{{ session('error') }}
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+				</div>
+			@endif
+			@if ($errors->editarTarea->any())
+				<div class="alert alert-danger alert-dismissible fade show" role="alert">
+					<ul class="mb-0">
+						@foreach ($errors->editarTarea->all() as $error)
+							<li>{{ $error }}</li>
+						@endforeach
+					</ul>
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+				</div>
+			@endif
 			<div class="panel panel-primary">
 				<!-- Cabecera -->
 				<div class="panel-body col-md-12 p-1">
@@ -233,7 +255,12 @@
 											<tr>
 												<td>
 													<!-- Botón Editar -->
-													<button title="Editar Tarea" type="button" class="btn btn-outline-secondary d-inline-flex align-items-center">
+													<button title="Editar Tarea"
+													        type="button"
+													        class="btn btn-outline-secondary d-inline-flex align-items-center btn-editar-tarea"
+													        data-url="{{ route('mantenimiento.OT.tarea.modificar', ['otNro' => $tarea->WO_ID, 'tareaNro' => $tarea->TASK_NO]) }}"
+													        data-ot-nro="{{ $tarea->WO_ID }}"
+													        data-task-no="{{ $tarea->TASK_NO }}">
 														<i class="bi bi-pencil-square"></i>
 													</button>													
 												</td>
@@ -357,7 +384,124 @@
 				</form>
 			</div>
 		</div>
-	</div>	
+	</div>
+
+	<!-- Modal Bootstrap 5 - Editar Tarea -->
+	<div class="modal fade" id="editarTarea" tabindex="-1" aria-labelledby="editarTareaLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content" id="editarTareaModalContent">
+				<div class="modal-body text-center py-4">
+					<div class="spinner-border text-primary" role="status">
+						<span class="visually-hidden">Cargando...</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Modal Bootstrap 5 - Agregar Trabajador -->
+	<div class="modal fade" id="agregarTrabajador" tabindex="-1" aria-labelledby="agregarTrabajadorLabel" aria-hidden="true">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<form id="agregarTrabajadorForm" novalidate>
+					<div class="modal-header">
+						<h5 class="modal-title" id="agregarTrabajadorLabel">Agregar Trabajador</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+					</div>
+
+					<div class="modal-body">
+						<div class="mb-3">
+							<label for="agregarTrabajadorEmpleado" class="form-label">Trabajador <span class="text-danger">*</span></label>
+							<select id="agregarTrabajadorEmpleado" class="form-select" required>
+								<option value="">Seleccione un trabajador...</option>
+							</select>
+							<div id="agregarTrabajadorEmpleadoFeedback" class="invalid-feedback"></div>
+						</div>
+
+						<div class="row g-3">
+							<div class="col-sm-6">
+								<label for="agregarWorkedHours" class="form-label">Hs.Normales</label>
+								<input type="text" inputmode="decimal" id="agregarWorkedHours" class="form-control" value="0"/>
+								<div id="agregarWorkedHoursFeedback" class="invalid-feedback"></div>
+							</div>
+							<div class="col-sm-6">
+								<label for="agregarExtraHours" class="form-label">Hs.Extras</label>
+								<input type="text" inputmode="decimal" id="agregarExtraHours" class="form-control" value="0"/>
+								<div id="agregarExtraHoursFeedback" class="invalid-feedback"></div>
+							</div>
+							<div class="col-sm-6">
+								<label for="agregarHighHours" class="form-label">Hs.Altura</label>
+								<input type="text" inputmode="decimal" id="agregarHighHours" class="form-control" value="0"/>
+								<div id="agregarHighHoursFeedback" class="invalid-feedback"></div>
+							</div>
+							<div class="col-sm-6">
+								<label for="agregarDepthHours" class="form-label">Hs.Profundidad</label>
+								<input type="text" inputmode="decimal" id="agregarDepthHours" class="form-control" value="0"/>
+								<div id="agregarDepthHoursFeedback" class="invalid-feedback"></div>
+							</div>
+						</div>
+					</div>
+
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+						<button type="submit" class="btn btn-primary">Guardar</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<!-- Modal Bootstrap 5 - Editar Trabajador -->
+	<div class="modal fade" id="editarTrabajadores" tabindex="-1" aria-labelledby="editarTrabajadoresLabel" aria-hidden="true">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<form id="editarTrabajadoresForm" novalidate>
+					<div class="modal-header">
+						<h5 class="modal-title" id="editarTrabajadoresLabel">Editar Trabajador</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+					</div>
+
+					<div class="modal-body">
+						<div class="mb-3">
+							<label for="editarTrabajadorEmpleado" class="form-label">Trabajador <span class="text-danger">*</span></label>
+							<select id="editarTrabajadorEmpleado" class="form-select" required>
+								<option value="">Seleccione un trabajador...</option>
+							</select>
+							<div id="editarTrabajadorEmpleadoFeedback" class="invalid-feedback"></div>
+						</div>
+
+						<div class="row g-3">
+							<div class="col-sm-6">
+								<label for="editarWorkedHours" class="form-label">Hs.Normales</label>
+								<input type="text" inputmode="decimal" id="editarWorkedHours" class="form-control" value="0"/>
+								<div id="editarWorkedHoursFeedback" class="invalid-feedback"></div>
+							</div>
+							<div class="col-sm-6">
+								<label for="editarExtraHours" class="form-label">Hs.Extras</label>
+								<input type="text" inputmode="decimal" id="editarExtraHours" class="form-control" value="0"/>
+								<div id="editarExtraHoursFeedback" class="invalid-feedback"></div>
+							</div>
+							<div class="col-sm-6">
+								<label for="editarHighHours" class="form-label">Hs.Altura</label>
+								<input type="text" inputmode="decimal" id="editarHighHours" class="form-control" value="0"/>
+								<div id="editarHighHoursFeedback" class="invalid-feedback"></div>
+							</div>
+							<div class="col-sm-6">
+								<label for="editarDepthHours" class="form-label">Hs.Profundidad</label>
+								<input type="text" inputmode="decimal" id="editarDepthHours" class="form-control" value="0"/>
+								<div id="editarDepthHoursFeedback" class="invalid-feedback"></div>
+							</div>
+						</div>
+					</div>
+
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+						<button type="submit" class="btn btn-primary">Guardar</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
 @stop
 
 @section('css')
@@ -473,6 +617,397 @@
                     }
                 @endif
             }
+
+            // --- Edición de Tarea y Trabajadores ---
+            const editarTareaModalEl = document.getElementById('editarTarea');
+            const editarTareaModalContent = document.getElementById('editarTareaModalContent');
+            const agregarTrabajadorModalEl = document.getElementById('agregarTrabajador');
+            const editarTrabajadoresModalEl = document.getElementById('editarTrabajadores');
+            let filaTrabajadorEnEdicion = null;
+
+            function configureChildModalStacking(childModalEl) {
+                if (!childModalEl) {
+                    return;
+                }
+
+                childModalEl.addEventListener('show.bs.modal', function () {
+                    childModalEl.style.zIndex = '1065';
+                    setTimeout(function () {
+                        const backdrops = document.querySelectorAll('.modal-backdrop');
+                        if (backdrops.length > 1) {
+                            backdrops[backdrops.length - 1].style.zIndex = '1060';
+                        }
+                    }, 0);
+                });
+
+                childModalEl.addEventListener('hidden.bs.modal', function () {
+                    if (editarTareaModalEl && editarTareaModalEl.classList.contains('show')) {
+                        document.body.classList.add('modal-open');
+                        document.body.style.overflow = 'hidden';
+                    }
+                });
+            }
+
+            configureChildModalStacking(agregarTrabajadorModalEl);
+            configureChildModalStacking(editarTrabajadoresModalEl);
+
+            function bindTaskFormValidation(taskForm, inicioEl, inicioFeedback, descEl, descFeedback) {
+                if (!taskForm || !inicioEl || !descEl) {
+                    return;
+                }
+
+                const checkInicio = function () {
+                    const value = inicioEl.value.trim();
+                    if (!value) {
+                        return setFieldError(inicioEl, inicioFeedback, 'La fecha de inicio es obligatoria.');
+                    }
+                    if (Number.isNaN(Date.parse(value))) {
+                        return setFieldError(inicioEl, inicioFeedback, 'La fecha de inicio debe ser una fecha válida.');
+                    }
+                    return setFieldError(inicioEl, inicioFeedback, '');
+                };
+
+                const checkDesc = function () {
+                    const value = descEl.value.trim();
+                    if (!value) {
+                        return setFieldError(descEl, descFeedback, 'La descripción es obligatoria.');
+                    }
+                    return setFieldError(descEl, descFeedback, '');
+                };
+
+                taskForm.addEventListener('submit', function (event) {
+                    const validInicio = checkInicio();
+                    const validDesc = checkDesc();
+
+                    if (!validInicio || !validDesc) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        (validInicio ? descEl : inicioEl).focus();
+                    }
+                });
+
+                inicioEl.addEventListener('input', function () {
+                    if (inicioEl.classList.contains('is-invalid')) {
+                        checkInicio();
+                    }
+                });
+                inicioEl.addEventListener('change', function () {
+                    if (inicioEl.classList.contains('is-invalid')) {
+                        checkInicio();
+                    }
+                });
+                descEl.addEventListener('input', function () {
+                    if (descEl.classList.contains('is-invalid')) {
+                        checkDesc();
+                    }
+                });
+            }
+
+            function populateEmployeeSelectsFromTemplate() {
+                const template = document.getElementById('editarTareaEmpleadosOptions');
+                if (!template) {
+                    return;
+                }
+
+                ['agregarTrabajadorEmpleado', 'editarTrabajadorEmpleado'].forEach(function (selectId) {
+                    const selectEl = document.getElementById(selectId);
+                    if (selectEl) {
+                        selectEl.innerHTML = '';
+                        selectEl.appendChild(template.content.cloneNode(true));
+                    }
+                });
+            }
+
+            function normalizeHourInput(rawValue) {
+                const trimmed = (rawValue || '').trim();
+                if (trimmed === '') {
+                    return '0';
+                }
+                return trimmed.replace(',', '.');
+            }
+
+            function validateWorkerHourField(inputEl, feedbackEl) {
+                const normalized = normalizeHourInput(inputEl.value);
+                const parsed = Number(normalized);
+                if (Number.isNaN(parsed) || parsed < 0) {
+                    return setFieldError(inputEl, feedbackEl, 'Ingrese un número válido mayor o igual a 0.');
+                }
+                setFieldError(inputEl, feedbackEl, '');
+                return true;
+            }
+
+            function isEmployeeAssigned(employeeId, excludedRow) {
+                const tbody = document.querySelector('#trabajadores tbody');
+                if (!tbody) {
+                    return false;
+                }
+
+                return Array.from(tbody.querySelectorAll('tr')).some(function (row) {
+                    if (excludedRow && row === excludedRow) {
+                        return false;
+                    }
+                    const empInput = row.querySelector('.input-employee-id');
+                    return empInput && String(empInput.value) === String(employeeId);
+                });
+            }
+
+            function createHiddenInput(className, name, value) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.className = className;
+                input.name = name;
+                input.value = value;
+                return input;
+            }
+
+            function appendWorkerRow(data) {
+                const tbody = document.querySelector('#trabajadores tbody');
+                if (!tbody) {
+                    return;
+                }
+
+                const existingIndexes = Array.from(tbody.querySelectorAll('tr')).map(function (row) {
+                    const parsed = parseInt(row.dataset.rowIndex || '0', 10);
+                    return Number.isNaN(parsed) ? 0 : parsed;
+                });
+                const nextIndex = existingIndexes.length > 0 ? Math.max(...existingIndexes) + 1 : 0;
+
+                const tr = document.createElement('tr');
+                tr.dataset.rowIndex = String(nextIndex);
+
+                const tdAction = document.createElement('td');
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.title = 'Editar Trabajador';
+                editBtn.className = 'btn btn-outline-secondary d-inline-flex align-items-center btn-editar-trabajador';
+                const icon = document.createElement('i');
+                icon.className = 'bi bi-pencil-square';
+                editBtn.appendChild(icon);
+                tdAction.appendChild(editBtn);
+
+                tdAction.appendChild(createHiddenInput('input-is-new', `trabajadores[${nextIndex}][is_new]`, '1'));
+                tdAction.appendChild(createHiddenInput('input-original-employee-id', `trabajadores[${nextIndex}][original_employee_id]`, ''));
+                tdAction.appendChild(createHiddenInput('input-employee-id', `trabajadores[${nextIndex}][employee_id]`, data.employeeId));
+                tdAction.appendChild(createHiddenInput('input-worked-hours', `trabajadores[${nextIndex}][worked_hours]`, data.workedHours));
+                tdAction.appendChild(createHiddenInput('input-extra-hours', `trabajadores[${nextIndex}][extra_hours]`, data.extraHours));
+                tdAction.appendChild(createHiddenInput('input-high-hours', `trabajadores[${nextIndex}][high_hours]`, data.highHours));
+                tdAction.appendChild(createHiddenInput('input-depth-hours', `trabajadores[${nextIndex}][depth_hours]`, data.depthHours));
+                tdAction.appendChild(createHiddenInput('input-user', `trabajadores[${nextIndex}][user]`, data.user));
+
+                const cells = [
+                    { className: 'text-end col-employee-id', text: data.employeeId },
+                    { className: 'col-nombres', text: data.employeeName },
+                    { className: 'text-end col-worked-hours', text: data.workedHours },
+                    { className: 'text-end col-extra-hours', text: data.extraHours },
+                    { className: 'text-end col-high-hours', text: data.highHours },
+                    { className: 'text-end col-depth-hours', text: data.depthHours },
+                    { className: 'col-user', text: data.user },
+                ];
+
+                tr.appendChild(tdAction);
+                cells.forEach(function (cellInfo) {
+                    const td = document.createElement('td');
+                    td.className = cellInfo.className;
+                    td.textContent = cellInfo.text;
+                    tr.appendChild(td);
+                });
+
+                tbody.appendChild(tr);
+            }
+
+            function updateWorkerRow(row, data) {
+                row.querySelector('.input-employee-id').value = data.employeeId;
+                row.querySelector('.input-worked-hours').value = data.workedHours;
+                row.querySelector('.input-extra-hours').value = data.extraHours;
+                row.querySelector('.input-high-hours').value = data.highHours;
+                row.querySelector('.input-depth-hours').value = data.depthHours;
+
+                row.querySelector('.col-employee-id').textContent = data.employeeId;
+                row.querySelector('.col-nombres').textContent = data.employeeName;
+                row.querySelector('.col-worked-hours').textContent = data.workedHours;
+                row.querySelector('.col-extra-hours').textContent = data.extraHours;
+                row.querySelector('.col-high-hours').textContent = data.highHours;
+                row.querySelector('.col-depth-hours').textContent = data.depthHours;
+            }
+
+            function setupWorkerModal(config) {
+                const workerModalEl = document.getElementById(config.modalId);
+                const workerForm = document.getElementById(config.formId);
+                const selectEl = document.getElementById(config.selectId);
+                const selectFeedback = document.getElementById(config.selectFeedbackId);
+                const hourFields = config.hours.map(function (h) {
+                    return {
+                        key: h.key,
+                        input: document.getElementById(h.inputId),
+                        feedback: document.getElementById(h.feedbackId),
+                    };
+                });
+
+                if (!workerModalEl || !workerForm) {
+                    return;
+                }
+
+                workerModalEl.addEventListener('hidden.bs.modal', function () {
+                    setFieldError(selectEl, selectFeedback, '');
+                    hourFields.forEach(function (field) {
+                        setFieldError(field.input, field.feedback, '');
+                    });
+                    if (config.isEdit) {
+                        filaTrabajadorEnEdicion = null;
+                    }
+                });
+
+                workerForm.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    const employeeId = selectEl.value.trim();
+                    const excludedRow = config.isEdit ? filaTrabajadorEnEdicion : null;
+                    let isValid = true;
+
+                    if (!employeeId) {
+                        isValid = setFieldError(selectEl, selectFeedback, 'Debe seleccionar un trabajador.');
+                    } else if (isEmployeeAssigned(employeeId, excludedRow)) {
+                        isValid = setFieldError(selectEl, selectFeedback, 'Este trabajador ya se encuentra asignado a la tarea.');
+                    } else {
+                        setFieldError(selectEl, selectFeedback, '');
+                    }
+
+                    hourFields.forEach(function (field) {
+                        if (!validateWorkerHourField(field.input, field.feedback)) {
+                            isValid = false;
+                        }
+                    });
+
+                    if (!isValid) {
+                        return;
+                    }
+
+                    const selectedOption = selectEl.options[selectEl.selectedIndex];
+                    const editarTareaForm = document.getElementById('editarTareaForm');
+                    const payload = {
+                        employeeId: employeeId,
+                        employeeName: selectedOption ? selectedOption.textContent.trim() : '',
+                        workedHours: normalizeHourInput(hourFields[0].input.value),
+                        extraHours: normalizeHourInput(hourFields[1].input.value),
+                        highHours: normalizeHourInput(hourFields[2].input.value),
+                        depthHours: normalizeHourInput(hourFields[3].input.value),
+                        user: editarTareaForm ? (editarTareaForm.dataset.currentUser || '') : '',
+                    };
+
+                    if (config.isEdit && filaTrabajadorEnEdicion) {
+                        updateWorkerRow(filaTrabajadorEnEdicion, payload);
+                    } else {
+                        appendWorkerRow(payload);
+                    }
+
+                    if (window.bootstrap) {
+                        window.bootstrap.Modal.getOrCreateInstance(workerModalEl).hide();
+                    }
+                });
+            }
+
+            setupWorkerModal({
+                modalId: 'agregarTrabajador',
+                formId: 'agregarTrabajadorForm',
+                selectId: 'agregarTrabajadorEmpleado',
+                selectFeedbackId: 'agregarTrabajadorEmpleadoFeedback',
+                isEdit: false,
+                hours: [
+                    { key: 'worked', inputId: 'agregarWorkedHours', feedbackId: 'agregarWorkedHoursFeedback' },
+                    { key: 'extra', inputId: 'agregarExtraHours', feedbackId: 'agregarExtraHoursFeedback' },
+                    { key: 'high', inputId: 'agregarHighHours', feedbackId: 'agregarHighHoursFeedback' },
+                    { key: 'depth', inputId: 'agregarDepthHours', feedbackId: 'agregarDepthHoursFeedback' },
+                ],
+            });
+
+            setupWorkerModal({
+                modalId: 'editarTrabajadores',
+                formId: 'editarTrabajadoresForm',
+                selectId: 'editarTrabajadorEmpleado',
+                selectFeedbackId: 'editarTrabajadorEmpleadoFeedback',
+                isEdit: true,
+                hours: [
+                    { key: 'worked', inputId: 'editarWorkedHours', feedbackId: 'editarWorkedHoursFeedback' },
+                    { key: 'extra', inputId: 'editarExtraHours', feedbackId: 'editarExtraHoursFeedback' },
+                    { key: 'high', inputId: 'editarHighHours', feedbackId: 'editarHighHoursFeedback' },
+                    { key: 'depth', inputId: 'editarDepthHours', feedbackId: 'editarDepthHoursFeedback' },
+                ],
+            });
+
+            if (editarTareaModalContent) {
+                editarTareaModalContent.addEventListener('click', function (event) {
+                    const btnAgregar = event.target.closest('#btnAgregarTrabajador');
+                    if (btnAgregar) {
+                        document.getElementById('agregarTrabajadorEmpleado').value = '';
+                        document.getElementById('agregarWorkedHours').value = '0';
+                        document.getElementById('agregarExtraHours').value = '0';
+                        document.getElementById('agregarHighHours').value = '0';
+                        document.getElementById('agregarDepthHours').value = '0';
+
+                        if (window.bootstrap && agregarTrabajadorModalEl) {
+                            window.bootstrap.Modal.getOrCreateInstance(agregarTrabajadorModalEl).show();
+                        }
+                        return;
+                    }
+
+                    const btnEditarWorker = event.target.closest('.btn-editar-trabajador');
+                    if (btnEditarWorker) {
+                        const row = btnEditarWorker.closest('tr');
+                        if (!row) {
+                            return;
+                        }
+                        filaTrabajadorEnEdicion = row;
+                        document.getElementById('editarTrabajadorEmpleado').value = row.querySelector('.input-employee-id')?.value || '';
+                        document.getElementById('editarWorkedHours').value = row.querySelector('.input-worked-hours')?.value || '0';
+                        document.getElementById('editarExtraHours').value = row.querySelector('.input-extra-hours')?.value || '0';
+                        document.getElementById('editarHighHours').value = row.querySelector('.input-high-hours')?.value || '0';
+                        document.getElementById('editarDepthHours').value = row.querySelector('.input-depth-hours')?.value || '0';
+
+                        if (window.bootstrap && editarTrabajadoresModalEl) {
+                            window.bootstrap.Modal.getOrCreateInstance(editarTrabajadoresModalEl).show();
+                        }
+                    }
+                });
+            }
+
+            document.querySelectorAll('.btn-editar-tarea').forEach(function (button) {
+                button.addEventListener('click', async function () {
+                    const url = button.dataset.url;
+                    if (!url || !editarTareaModalEl || !editarTareaModalContent) {
+                        return;
+                    }
+
+                    editarTareaModalContent.innerHTML = '<div class="modal-body text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando...</span></div></div>';
+
+                    if (window.bootstrap) {
+                        window.bootstrap.Modal.getOrCreateInstance(editarTareaModalEl, { focus: false }).show();
+                    }
+
+                    try {
+                        const response = await fetch(url, {
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        });
+                        if (!response.ok) {
+                            throw new Error('No se pudo cargar la tarea.');
+                        }
+                        const html = await response.text();
+                        editarTareaModalContent.innerHTML = html;
+
+                        populateEmployeeSelectsFromTemplate();
+                        bindTaskFormValidation(
+                            document.getElementById('editarTareaForm'),
+                            document.getElementById('editarFechaInicio'),
+                            document.getElementById('editarFechaInicioFeedback'),
+                            document.getElementById('editarDescripcion'),
+                            document.getElementById('editarDescripcionFeedback')
+                        );
+                    } catch (error) {
+						alert(error.message);
+                        editarTareaModalContent.innerHTML = '<div class="modal-header"><h5 class="modal-title">Error</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><div class="alert alert-danger mb-0">No se pudieron cargar los datos de la tarea.</div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button></div>';
+                    }
+                });
+            });
         });
     </script>
 @stop
