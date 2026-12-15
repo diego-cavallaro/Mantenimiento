@@ -210,7 +210,7 @@
 							<div class="tab-pane fade show active" id="tab-Tareas" role="tabpanel" aria-labelledby="tareas-tab" tabindex="0">
 								<!-- Contenido de la solapa Tareas Personal -->
 								{{-- <span>Aca van las Tareas</span> --}}
-								<table id='extras'class="table table-bordered table-hover">
+								<table id='tareas'class="table table-bordered table-hover">
 									<thead>
 										<th>
 											<!-- Botón Nueva -->
@@ -243,7 +243,7 @@
 												<td class="text-truncate">{{ Carbon\Carbon::createFromDate($tarea->END_DATE)->format('d-m-Y') }} </td>
 												<td title = "{{ $tarea->OBSERVATIONS }}">{{ Illuminate\Support\Str::limit($tarea->OBSERVATIONS, 50) }}</td>
 												<td>{{$tarea->USER}}</td>
-												<td class="text-truncate">{{ Carbon\Carbon::createFromDate($tarea->CLOSE_DATE)->format('d-m-Y') }}</td>
+												<td class="text-truncate">{{ is_null($tarea->CLOSE_DATE) ? '' : Carbon\Carbon::createFromDate($tarea->CLOSE_DATE)->format('d-m-Y') }}</td>
 												<td>{{$tarea->CLOSE_USER}}</td>
 											</tr>
 										@endforeach
@@ -264,7 +264,7 @@
 	<div class="modal fade" id="crearTareaModal" tabindex="-1" aria-labelledby="crearTareaModalLabel" aria-hidden="true">
 		<div class="modal-dialog">
 			<div class="modal-content">
-				<form action="{{ route('mantenimiento.OT.tarea.store') }}" method="POST">
+				<form id="crearTareaForm" action="{{ route('mantenimiento.OT.tarea.store') }}" method="POST" novalidate>
 					@csrf
 
 					<div class="modal-header">
@@ -273,37 +273,81 @@
 					</div>
 
 					<div class="modal-body">
-						<div class="mb-3">
-							<label for="fechaInicio" class="form-label">Fecha Inicio</label>
-							<input type="datetime-local" id="fechaInicio" name="fechaInicio" 
-							       class="form-control @error('fechaInicio') is-invalid @enderror" 
-							       style="width: 250px;"
-								   value="{{ old('fechaInicio', \Carbon\Carbon::now()->format('Y-m-d\TH:i:s')) }}"/>							
-							@error('titulo')
-								<div class="invalid-feedback">{{ $message }}</div>
-							@enderror
+						<div class="row g-3 mb-3">
+							<div class="col-sm-6">
+								<input type="hidden" id="otNro" name="otNro" value="{{ $ordenTrabajo->ID }}">
+								<label for="fechaInicio" class="form-label">Fecha Inicio <span class="text-danger">*</span></label>
+								<input type="datetime-local" id="fechaInicio" name="fechaInicio" 
+								       class="form-control @error('fechaInicio', 'crearTarea') is-invalid @enderror" 
+									   value="{{ old('fechaInicio', \Carbon\Carbon::now()->format('Y-m-d\TH:i:s')) }}"
+									   required/>							
+								<div id="fechaInicioFeedback" class="invalid-feedback">
+									@error('fechaInicio', 'crearTarea'){{ $message }}@enderror
+								</div>
+							</div>
+
+							<div class="col-sm-6">
+								<label for="fechaFinalizado" class="form-label">Fecha Finalización</label>
+								<input type="datetime-local" id="fechaFinalizado" name="fechaFinalizado" 
+								       class="form-control" 
+									   value="{{ old('fechaFinalizado', null) }}"/>							
+							</div>
 						</div>
 
 						<div class="mb-3">
-							<label for="fechaFinalizado" class="form-label">Fecha Finalización</label>
-							<input type="date" id="fechaFinalizado" name="fechaFinalizado" 
-							       class="form-control" 
-							       style="width: 150px;"
-								   value="{{ Carbon\Carbon::now()->format('d/m/Y H:i:s') }}"/>							
-						</div>
-
-						<div class="mb-3">
-							<label for="descripcion" class="form-label">Descripción</label>
+							<label for="descripcion" class="form-label">Descripción <span class="text-danger">*</span></label>
 							<textarea
 								id="descripcion"
 								name="descripcion"
 								rows="3"
-								class="form-control @error('descripcion') is-invalid @enderror"
+								class="form-control @error('descripcion', 'crearTarea') is-invalid @enderror"
+								required
 							>{{ old('descripcion') }}</textarea>
-							@error('descripcion')
-								<div class="invalid-feedback">{{ $message }}</div>
-							@enderror
+							<div id="descripcionFeedback" class="invalid-feedback">
+								@error('descripcion', 'crearTarea'){{ $message }}@enderror
+							</div>
 						</div>
+
+						{{-- <div class="table-responsive w-100 border rounded" style="max-height: 220px; overflow-x: auto; overflow-y: auto;">
+							<table id="trabajadores" class="table table-bordered table-hover mb-0 w-100 text-nowrap">
+								<thead>
+									<tr>
+										<th>
+											<!-- Botón Agregar Trabajador -->
+											<button title="Agregar Trabajador" type="button" class="btn btn-outline-secondary d-inline-flex align-items-center">
+												<i class="bi bi-plus-circle"></i>
+											</button>
+										</th>
+										<th>Legajo</th>
+										<th>Nombres</th>
+										<th>Hs.Normales</th>
+										<th>Hs.Extras</th>
+										<th>Hs.Altura</th>
+										<th>Hs.Profundidad</th>
+										<th>Propietario</th>
+									</tr>
+								</thead>
+								<tbody>
+									@foreach ($tareaTrabajadores ?? [] as $trabajador)
+										<tr>
+											<td>
+												<!-- Botón Editar Trabajador -->
+												<button title="Editar Trabajador" type="button" class="btn btn-outline-secondary d-inline-flex align-items-center">
+													<i class="bi bi-pencil-square"></i>
+												</button>
+											</td>
+											<td class="text-end">{{ $trabajador->EMPLOYEE_ID }}</td>
+											<td>{{ '' }}</td>
+											<td class="text-end">{{ $trabajador->WORKED_HOURS }}</td>
+											<td class="text-end">{{ $trabajador->EXTRA_HOURS }}</td>
+											<td class="text-end">{{ $trabajador->HIGH_HOURS }}</td>
+											<td class="text-end">{{ $trabajador->DEPTH_HOURS }}</td>
+											<td>{{ $trabajador->USER }}</td>
+										</tr>
+									@endforeach
+								</tbody>
+							</table>
+						</div> --}}
 					</div>
 
 					<div class="modal-footer">
@@ -344,5 +388,91 @@
             sender.form.submit();
         }
 
+        document.addEventListener('DOMContentLoaded', function () {
+            const modalEl = document.getElementById('crearTareaModal');
+            const form = document.getElementById('crearTareaForm');
+            const fechaInicioInput = document.getElementById('fechaInicio');
+            const fechaInicioFeedback = document.getElementById('fechaInicioFeedback');
+            const descripcionInput = document.getElementById('descripcion');
+            const descripcionFeedback = document.getElementById('descripcionFeedback');
+
+            function setFieldError(input, feedbackEl, message) {
+                if (message) {
+                    input.classList.add('is-invalid');
+                    feedbackEl.textContent = message;
+                    return false;
+                }
+                input.classList.remove('is-invalid');
+                feedbackEl.textContent = '';
+                return true;
+            }
+
+            function validateFechaInicio() {
+                const value = fechaInicioInput.value.trim();
+                if (!value) {
+                    return setFieldError(fechaInicioInput, fechaInicioFeedback, 'La fecha de inicio es obligatoria.');
+                }
+                if (Number.isNaN(Date.parse(value))) {
+                    return setFieldError(fechaInicioInput, fechaInicioFeedback, 'La fecha de inicio debe ser una fecha válida.');
+                }
+                return setFieldError(fechaInicioInput, fechaInicioFeedback, '');
+            }
+
+            function validateDescripcion() {
+                const value = descripcionInput.value.trim();
+                if (!value) {
+                    return setFieldError(descripcionInput, descripcionFeedback, 'La descripción es obligatoria.');
+                }
+                return setFieldError(descripcionInput, descripcionFeedback, '');
+            }
+
+            if (form) {
+                form.addEventListener('submit', function (event) {
+                    const isFechaInicioValid = validateFechaInicio();
+                    const isDescripcionValid = validateDescripcion();
+
+                    if (!isFechaInicioValid || !isDescripcionValid) {
+                        event.preventDefault();
+                        event.stopPropagation();
+
+                        if (!isFechaInicioValid) {
+                            fechaInicioInput.focus();
+                        } else {
+                            descripcionInput.focus();
+                        }
+                    }
+                });
+
+                fechaInicioInput.addEventListener('input', function () {
+                    if (fechaInicioInput.classList.contains('is-invalid')) {
+                        validateFechaInicio();
+                    }
+                });
+                fechaInicioInput.addEventListener('change', function () {
+                    if (fechaInicioInput.classList.contains('is-invalid')) {
+                        validateFechaInicio();
+                    }
+                });
+
+                descripcionInput.addEventListener('input', function () {
+                    if (descripcionInput.classList.contains('is-invalid')) {
+                        validateDescripcion();
+                    }
+                });
+            }
+
+            if (modalEl) {
+                modalEl.addEventListener('hidden.bs.modal', function () {
+                    setFieldError(fechaInicioInput, fechaInicioFeedback, '');
+                    setFieldError(descripcionInput, descripcionFeedback, '');
+                });
+
+                @if ($errors->crearTarea->any())
+                    if (window.bootstrap) {
+                        window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                    }
+                @endif
+            }
+        });
     </script>
 @stop
