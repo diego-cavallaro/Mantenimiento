@@ -23,10 +23,83 @@ use App\Models\Mantenimiento\OrdenTrabajoParte;
 
 class OrdenTrabajoController extends Controller
 {
+    /**
+     * Listado de estados posibles para las Órdenes de Trabajo.
+     */
+    public const ESTADOS_OT = [
+        'R' => 'Activa',
+        'X' => 'Cancelada',
+        'C' => 'Cerrada',
+    ];
+
     public function index(): View
     {
         // dd('inicio');
         return view('mantenimiento.mantenimientoInicio');
+    }
+
+    public function ConsultaOTs(): View
+    {
+        // Arrancamos con el status Released (osea OTs Abiertas)
+        $statusInicial = 'R';
+        $maquinaInicial = null;
+        $desde = Carbon::now()->startOfMonth()->subMonth()->startOfDay();
+        $hasta = Carbon::now()->endOfDay();
+        $estadosOT = self::ESTADOS_OT;
+
+        $ordenesTrabajo = OrdenTrabajo::with('Maquina')
+                                      ->where('STATUS', $statusInicial)
+                                      ->whereBetween('CREATE_DATE', [
+                                          $desde->format('Ymd H:i:s'),
+                                          $hasta->format('Ymd H:i:s'),
+                                      ])
+                                      ->orderBy('ID', 'desc')
+                                      ->get();
+        
+        $maquinas = Maquina::where('DELETED', 'N')
+                            ->orderBy('DESCRIPTION', 'asc')
+                            ->get();
+        // dd($ordenesTrabajo);
+        return view('mantenimiento.ot.consultaOTs')
+            ->with(compact('ordenesTrabajo'))
+            ->with(compact('estadosOT'))
+            ->with(compact('maquinas'))
+            ->with('fechaDesde', $desde)
+            ->with('fechaHasta', $hasta)
+            ->with('estado', $statusInicial)
+            ->with('idMaquina', $maquinaInicial);
+    }
+
+    public function filterOTs(Request $request): View
+    {
+        $fechaDesde = $request->all()['desde'];
+        $fechaHasta = $request->all()['hasta'];
+        $maquinaId = $request->all()['maquina'];
+        $estado = $request->all()['estado'];
+        $estadosOT = self::ESTADOS_OT;
+
+        $ordenesTrabajo = OrdenTrabajo::with('Maquina')
+                                      ->where('STATUS', $estado)
+                                      ->when(filled($maquinaId), fn ($query) => $query->where('MACHINE_ID', $maquinaId))
+                                      ->whereBetween('CREATE_DATE', [
+                                          Carbon::Parse($fechaDesde)->format('Ymd H:i:s'),
+                                          Carbon::Parse($fechaHasta)->format('Ymd H:i:s')   ,
+                                      ])
+                                      ->orderBy('ID', 'desc')
+                                      ->get();
+        
+        $maquinas = Maquina::where('DELETED', 'N')
+                            ->orderBy('DESCRIPTION', 'asc')
+                            ->get();
+        // dd($ordenesTrabajo);
+        return view('mantenimiento.ot.consultaOTs')
+            ->with(compact('ordenesTrabajo'))
+            ->with(compact('estadosOT'))
+            ->with(compact('maquinas'))
+            ->with('fechaDesde', $fechaDesde)
+            ->with('fechaHasta', $fechaHasta)
+            ->with('estado', $estado)
+            ->with('idMaquina', $maquinaId);
     }
 
     //Ruta: http://mantenimiento.test/Mantenimiento/ParqueMaquinas

@@ -258,6 +258,20 @@ return [
             'url' => 'admin/roles',
             'icon' => 'bi bi-shield-lock',
         ],
+        // Sidebar items:
+        ['header' => 'MANTENIMIENTO'],
+        [
+            'text' => 'Parque de Máquinas',
+            'url' => '/Mantenimiento/ParqueMaquinas',
+            // 'can' => 'canSeeHoursEntryMenu',
+            'icon' => 'bi bi-gear-wide',
+        ],        
+        [
+            'text' => 'Consulta OTs',
+            'url' => '/Mantenimiento/OT/ConsultaOTs',
+            // 'can' => 'canSeeHoursEntryMenu',
+            'icon' => 'bi bi-search',
+        ],        
     ],
 
     /*

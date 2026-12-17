@@ -15,7 +15,8 @@ Route::middleware
         (
             function () 
             {
-                Route::get('/Mantenimiento/Inicio', [OrdenTrabajoController::class, 'index'])->name('mantenimiento.show');
+                Route::get('/Mantenimiento/OT/ConsultaOTs', [OrdenTrabajoController::class, 'ConsultaOTs'])->name('mantenimiento.OT.consultaOTs');
+                Route::post('/Mantenimiento/OT/Filter', [OrdenTrabajoController::class, 'filterOTs'])->name('mantenimiento.OT.filterOTs');
                 Route::get('/Mantenimiento/ParqueMaquinas', [OrdenTrabajoController::class, 'parqueMaquinas'])->name('mantenimiento.parquemaquinas');
                 //------------------------------------------ Ordenes de Trabajo ------------------------------------------
                 // Route::post('/Extras/FilterC/', [ExtraController::class, 'filterCarga'])->name('extras.filtercarga');
