@@ -57,10 +57,10 @@
 							</a> --}}
 							<button type="submit" id="btnGrabar" class="btn btn-primary d-inline-flex align-items-center gap-2" 
 							    onclick="deshabilitaGraba(this);">
-								<i class="bi bi-save"></i>
+								<i class="bi bi-floppy"></i>
 								<span>Guardar</span>
 							</button>
-							<a class="btn btn-secondary d-inline-flex align-items-center gap-2">
+							<a href="{{ route('mantenimiento.OT.consultaOTs') }}" class="btn btn-secondary d-inline-flex align-items-center gap-2">
 								<i class="bi bi-x-circle"></i>
 								<span>Cancelar</span>
 							</a>
@@ -81,7 +81,7 @@
 								<ul id="tree1">
 									@foreach($maquinaPartes as $maquinaParte)
 										<li>
-											<input type="checkbox" id="part.{{ $maquinaParte->PART_ID }}" name="part.{{ $maquinaParte->PART_ID }}" 
+											<input type="checkbox" id="part.{{ $maquinaParte->PART_ID }}" name="partes[]" value="{{ $maquinaParte->PART_ID }}"
 												{{ in_array($maquinaParte->PART_ID, $parteMaquinasOT) ? 'checked' : '' }}>
 											{{ $maquinaParte->DESCRIPTION }}
 											@if(count($maquinaParte->Partes))
@@ -378,8 +378,14 @@
 					</div>
 
 					<div class="modal-footer">
-						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-						<button type="submit" class="btn btn-primary">Guardar</button>
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+							<i class="bi bi-x-circle"></i>
+							Cancelar
+						</button>
+						<button type="submit" class="btn btn-primary" onclick="deshabilitaGraba(this);">
+							<i class="bi bi-floppy"></i>
+							Guardar
+						</button>
 					</div>
 				</form>
 			</div>

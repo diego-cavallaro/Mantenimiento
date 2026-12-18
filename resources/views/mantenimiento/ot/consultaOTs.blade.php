@@ -52,6 +52,7 @@
         </form>
         <table id='doc'class="table table-bordered table-hover">
             <thead>
+                <th></th>
                 <th>OT</th>
                 <th>Equipo</th>
                 <th>Fecha Alta</th>
@@ -61,12 +62,19 @@
                 <th>Observaciones</th>
                 <th>Tipo Mant.</th>
                 <th>Estado</th>
-                <th></th>
             </thead>
             <tbody>
                 @foreach ($ordenesTrabajo as $orden)
                     {{-- {{dd($orden->Empleado)}}; --}}
                     <tr>
+                        <td class="text-center">
+                            <!-- Botón Editar -->
+                            <a href="{{ route('mantenimiento.OT.modificar', ['otNro' => $orden->ID]) }}"
+                               title="Editar OT"
+                               class="btn btn-outline-secondary d-inline-flex align-items-center">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                        </td>
                         <td>{{$orden->ID}}</td>
                         <td>{{ $orden->MACHINE_ID }}</td>
                         <td class="text-center">{{ Carbon\Carbon::createFromDate($orden->CREATE_DATE)->format('d-m-Y') }}</td>
@@ -76,11 +84,6 @@
                         <td title = "{{ $orden->OBSERVATIONS }}">{{ Illuminate\Support\Str::limit($orden->OBSERVATIONS, 50) }}</td>
                         <td>{{$orden->JOB_TYPE}}</td>
                         <td>{{$orden->STATUS}}</td>
-                        <td class="text-center">
-                            <a href="{{ route('mantenimiento.OT.modificar', $orden->ID) }}" class="btn btn-primary btn-sm">
-                                Editar
-                            </a>
-                        </td>
                     </tr>
                 @endforeach
             </tbody>

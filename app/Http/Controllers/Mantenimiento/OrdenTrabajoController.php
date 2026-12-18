@@ -209,18 +209,18 @@ class OrdenTrabajoController extends Controller
             $ordenTrabajo = OrdenTrabajo::with('OrdenTrabajoPartes')
                                           ->where('ID', $request->all()["otNro"])->first();
 
-            //uArmamos el array con los Ids de Partes que vienen de la OT
-            $partesMaquinaOT = $ordenTrabajo->OrdenTrabajoPartes()->pluck('PART_ID')->toArray();
-            // dd($partesMaquinaOT);
+            //Armamos el array con los Ids de Partes que vienen de la OT
+            $partesMaquinaOT = $ordenTrabajo->OrdenTrabajoPartes()
+                ->pluck('PART_ID')
+                ->map(fn ($id) => (string) $id)
+                ->all();
 
             //Armamos el Array de Partes de maquina que vino de la vista
-            $partesVista = collect($request->all())
-                    ->keys()
-                    ->filter(fn (string $key) => str_starts_with($key, 'part_'))
-                    ->map(fn ($key) => Str::after($key, 'part_'))
-                    ->values()
-                    ->all();
-            // dd($partesVista);
+            $partesVista = collect((array) $request->input('partes', []))
+                ->map(fn ($id) => (string) $id)
+                ->unique()
+                ->values()
+                ->all();
 
             // 1 - Grabamos los datos de la OT
             if($request->has('chkFechaProgramacion'))
@@ -242,7 +242,7 @@ class OrdenTrabajoController extends Controller
 
             // 2 - Grabamos las partes nuevas asociadas en la Vista
             foreach ($partesVista as $parteId) {
-                if (!in_array($parteId, $partesMaquinaOT)) 
+                if (!in_array($parteId, $partesMaquinaOT, true)) 
                 {
                     $ordenParte = new OrdenTrabajoParte();
                     $ordenParte->WO_ID = $request->all()["otNro"];
@@ -255,7 +255,7 @@ class OrdenTrabajoController extends Controller
 
             // 3 - Eliminamos las partes que no vinieron de la Vista
             foreach ($partesMaquinaOT as $parteId) {
-                if (!in_array($parteId, $partesVista)) 
+                if (!in_array($parteId, $partesVista, true)) 
                 {
                     $ordenParte = OrdenTrabajoParte::where('WO_ID', $request->all()["otNro"])
                                     ->where('MACHINE_ID', $ordenTrabajo->MACHINE_ID)
@@ -268,8 +268,8 @@ class OrdenTrabajoController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             dd($e);
-            return redirect()->route('mantenimiento.parquemaquinas')->with("error","Error al intentar grabar");
+            return redirect()->route('mantenimiento.OT.consultaOTs')->with("error","Error al intentar grabar");
         }
-        return redirect()->route('mantenimiento.parquemaquinas')->with("success","Modificado con éxito");
+        return redirect()->route('mantenimiento.OT.consultaOTs')->with("success","Modificado con éxito");
     }
 }
